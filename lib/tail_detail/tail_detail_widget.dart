@@ -27,6 +27,7 @@ class _TailDetailWidgetState extends State<TailDetailWidget> {
   late TailDetailModel _model;
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
+  final _mediaKey = GlobalKey();
 
   @override
   void initState() {
@@ -93,6 +94,7 @@ class _TailDetailWidgetState extends State<TailDetailWidget> {
                       updateCallback: () => safeSetState(() {}),
                       child: TaleDetailMobileComponentWidget(
                         taleDetailParameter: widget.taleParameter!,
+                        mediaKey: _mediaKey,
                       ),
                     ),
                   ),
@@ -111,6 +113,7 @@ class _TailDetailWidgetState extends State<TailDetailWidget> {
                       updateCallback: () => safeSetState(() {}),
                       child: TaleDetailTabletComponentWidget(
                         taleDetailParameter: widget.taleParameter!,
+                        mediaKey: _mediaKey,
                       ),
                     ),
                   ),

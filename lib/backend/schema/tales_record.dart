@@ -90,6 +90,11 @@ class TalesRecord extends FirestoreRecord {
   String get audioUrl => _audioUrl ?? '';
   bool hasAudioUrl() => _audioUrl != null;
 
+  // "video_url" field.
+  String? _videoUrl;
+  String get videoUrl => _videoUrl ?? '';
+  bool hasVideoUrl() => _videoUrl != null;
+
   // "is_premium_tale" field.
   bool? _isPremiumTale;
   bool get isPremiumTale => _isPremiumTale ?? false;
@@ -117,6 +122,7 @@ class TalesRecord extends FirestoreRecord {
     _taleCommonDataRef =
         snapshotData['tale_common_data_ref'] as DocumentReference?;
     _audioUrl = snapshotData['audio_url'] as String?;
+    _videoUrl = snapshotData['video_url'] as String?;
     _isPremiumTale = snapshotData['is_premium_tale'] as bool?;
     _categoryId = snapshotData['category_id'] as String?;
   }
@@ -170,6 +176,7 @@ Map<String, dynamic> createTalesRecordData({
   String? imageUrl640px,
   DocumentReference? taleCommonDataRef,
   String? audioUrl,
+  String? videoUrl,
   bool? isPremiumTale,
   String? categoryId,
 }) {
@@ -190,6 +197,7 @@ Map<String, dynamic> createTalesRecordData({
       'image_url_640px': imageUrl640px,
       'tale_common_data_ref': taleCommonDataRef,
       'audio_url': audioUrl,
+      'video_url': videoUrl,
       'is_premium_tale': isPremiumTale,
       'category_id': categoryId,
     }.withoutNulls,
@@ -218,6 +226,7 @@ class TalesRecordDocumentEquality implements Equality<TalesRecord> {
         e1?.imageUrl640px == e2?.imageUrl640px &&
         e1?.taleCommonDataRef == e2?.taleCommonDataRef &&
         e1?.audioUrl == e2?.audioUrl &&
+        e1?.videoUrl == e2?.videoUrl &&
         e1?.isPremiumTale == e2?.isPremiumTale &&
         e1?.categoryId == e2?.categoryId;
   }
@@ -239,6 +248,7 @@ class TalesRecordDocumentEquality implements Equality<TalesRecord> {
         e?.imageUrl640px,
         e?.taleCommonDataRef,
         e?.audioUrl,
+        e?.videoUrl,
         e?.isPremiumTale,
         e?.categoryId
       ]);
