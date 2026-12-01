@@ -272,6 +272,38 @@ void main() {
     expect(creados.single.value.isPlaying, isTrue);
   });
 
+  for (final vertical in [true, false]) {
+    testWidgets(
+        'al salir vuelve a la posición en la que estaba (vertical: $vertical)',
+        (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize =
+          vertical ? const Size(400, 800) : const Size(800, 400);
+      addTearDown(tester.view.reset);
+      await reproducir(tester);
+      await tester.ensureVisible(find.byTooltip('Pantalla completa'));
+      await tester.tap(find.byTooltip('Pantalla completa'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      // Sin fijar antes la vertical, el iPhone vuelve a girar al salir.
+      expect(orientaciones(), [
+        if (vertical) ['DeviceOrientation.portraitUp'],
+        ['DeviceOrientation.landscapeLeft', 'DeviceOrientation.landscapeRight'],
+      ]);
+      tester.view.physicalSize = const Size(800, 400);
+      await tester.pump();
+      sistema.clear();
+
+      await tester.tap(find.byTooltip('Salir de pantalla completa'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(orientaciones(), [
+        if (vertical) ['DeviceOrientation.portraitUp'],
+        [],
+      ]);
+    });
+  }
+
   testWidgets('los controles a pantalla completa se ocultan y vuelven al tocar',
       (tester) async {
     await reproducir(tester);

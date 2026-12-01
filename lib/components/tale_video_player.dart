@@ -165,11 +165,16 @@ class _TaleVideoPlayerState extends State<TaleVideoPlayer>
   Future<void> _openFullscreen() async {
     final c = _controller;
     if (c == null || _fullscreen != null) return;
+    final wasPortrait =
+        MediaQuery.orientationOf(context) == Orientation.portrait;
     final route = PageRouteBuilder<void>(
       transitionDuration: Duration.zero,
       reverseTransitionDuration: Duration.zero,
-      pageBuilder: (_, __, ___) =>
-          _FullscreenVideo(controller: c, isSpanish: widget.isSpanish),
+      pageBuilder: (_, __, ___) => _FullscreenVideo(
+        controller: c,
+        isSpanish: widget.isSpanish,
+        wasPortrait: wasPortrait,
+      ),
     );
     _fullscreen = route; // antes de abrirla, para que didPushNext no pause
     await Navigator.of(context).push(route);
@@ -371,10 +376,15 @@ class _Controls extends StatelessWidget {
 }
 
 class _FullscreenVideo extends StatefulWidget {
-  const _FullscreenVideo({required this.controller, required this.isSpanish});
+  const _FullscreenVideo({
+    required this.controller,
+    required this.isSpanish,
+    required this.wasPortrait,
+  });
 
   final VideoPlayerController controller;
   final bool isSpanish;
+  final bool wasPortrait;
 
   @override
   State<_FullscreenVideo> createState() => _FullscreenVideoState();
@@ -387,6 +397,7 @@ class _FullscreenVideoState extends State<_FullscreenVideo> {
   @override
   void initState() {
     super.initState();
+    _lockPortrait();
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
@@ -399,6 +410,7 @@ class _FullscreenVideoState extends State<_FullscreenVideo> {
   @override
   void dispose() {
     _hideTimer?.cancel();
+    _lockPortrait();
     SystemChrome.setPreferredOrientations([]);
     // Las barras de siempre; edgeToEdge cambiaría el diseño en Android < 15.
     SystemChrome.setEnabledSystemUIMode(
@@ -406,6 +418,14 @@ class _FullscreenVideoState extends State<_FullscreenVideo> {
       overlays: SystemUiOverlay.values,
     );
     super.dispose();
+  }
+
+  // Se fija la vertical al entrar y al salir. Si falta una de las dos, al
+  // permitir todas las posiciones el iPhone se queda en horizontal.
+  void _lockPortrait() {
+    if (widget.wasPortrait) {
+      SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    }
   }
 
   void _scheduleHide() {
