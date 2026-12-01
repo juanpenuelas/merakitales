@@ -93,7 +93,7 @@ dependencies:
   firebase_storage: ^12.4.7
   cloud_functions: ^5.5.2
   file_picker: ^11.0.2
-  purchases_flutter: ^8.5.2
+  purchases_flutter: ^10.19.3
   firebase_messaging: 15.2.7
 
 dependency_overrides:

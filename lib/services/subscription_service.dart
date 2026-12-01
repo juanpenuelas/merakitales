@@ -11,7 +11,8 @@ class PurchasesWrapper {
       Purchases.addCustomerInfoUpdateListener(listener);
   Future<void> setLogLevel(LogLevel level) => Purchases.setLogLevel(level);
   Future<Offerings> getOfferings() => Purchases.getOfferings();
-  Future<CustomerInfo> purchasePackage(Package package) => Purchases.purchasePackage(package);
+  Future<CustomerInfo> purchasePackage(Package package) async =>
+      (await Purchases.purchase(PurchaseParams.package(package))).customerInfo;
   Future<CustomerInfo> restorePurchases() => Purchases.restorePurchases();
 }
 
