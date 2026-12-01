@@ -11,6 +11,7 @@ const { updateDraftTextHandler } = require("./src/updateDraftText");
 const { resizeDraftImageHandler } = require("./src/resizeDraftImage");
 const { scheduleDraftHandler } = require("./src/scheduleDraft");
 const { publishScheduledTalesHandler } = require("./src/publishScheduledTales");
+const { rotateFreeTalesHandler } = require("./src/rotateFreeTales");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 
 setGlobalOptions({ maxInstances: 10 });
@@ -70,4 +71,14 @@ exports.publishScheduledTales = onSchedule(
     timeZone: "Europe/Madrid", 
   },
   publishScheduledTalesHandler
+);
+
+exports.rotateFreeTales = onSchedule(
+  {
+    schedule: "0 6 * * 1",
+    region: "europe-west1",
+    timeZone: "Europe/Madrid",
+    retryCount: 3,
+  },
+  rotateFreeTalesHandler
 );
