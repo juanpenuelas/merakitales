@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
@@ -145,6 +146,7 @@ class _LibraryHomeWidgetState extends State<LibraryHomeWidget> {
     final isSpanish = Localizations.localeOf(context).languageCode == 'es';
     final lang = FFLocalizations.of(context).languageCode;
     final isPremiumUser = context.watch<PremiumProvider>().isPremium;
+    final brightness = Theme.of(context).brightness;
     final width = MediaQuery.sizeOf(context).width;
     final coverSize = width < 479
         ? 120.0
@@ -163,7 +165,15 @@ class _LibraryHomeWidgetState extends State<LibraryHomeWidget> {
           child: DrawerComponentWidget(),
         ),
       ),
-      body: SafeArea(
+      // Sin AppBar nadie pide el color de los iconos: depende del tema.
+      body: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle(
+          statusBarBrightness: brightness,
+          statusBarIconBrightness: brightness == Brightness.dark
+              ? Brightness.light
+              : Brightness.dark,
+        ),
+        child: SafeArea(
         top: true,
         child: Column(
           children: [
@@ -239,7 +249,7 @@ class _LibraryHomeWidgetState extends State<LibraryHomeWidget> {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 }

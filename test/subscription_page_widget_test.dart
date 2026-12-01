@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -77,6 +79,29 @@ void main() {
     expect(find.byType(SubscriptionHeroCardWidget), findsNothing);
     expect(find.text('Gestionar suscripción'), findsNothing);
   });
+
+  testWidgets('el texto legal nombra la tienda de cada plataforma',
+      (WidgetTester tester) async {
+    await tester
+        .pumpWidget(createWidgetUnderTest(FakePremiumProvider(isPremium: false)));
+
+    final esAndroid = defaultTargetPlatform == TargetPlatform.android;
+    expect(find.textContaining('tu cuenta de Google Play'),
+        esAndroid ? findsOneWidget : findsNothing);
+    expect(find.textContaining('tu cuenta de Apple'),
+        esAndroid ? findsNothing : findsOneWidget);
+  },
+      variant: const TargetPlatformVariant(
+          {TargetPlatform.android, TargetPlatform.iOS}));
+
+  testWidgets('el paywall oscuro pide iconos claros en la barra de estado',
+      (WidgetTester tester) async {
+    await tester
+        .pumpWidget(createWidgetUnderTest(FakePremiumProvider(isPremium: false)));
+
+    expect(
+        SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.light);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   testWidgets('a premium flip mid-purchase must not swap the paywall away',
       (WidgetTester tester) async {
