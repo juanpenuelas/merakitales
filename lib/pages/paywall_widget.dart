@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
@@ -197,7 +198,13 @@ class _PaywallWidgetState extends State<PaywallWidget> {
 
     return Scaffold(
       backgroundColor: const Color(0xFF0B0914), // Deep premium dark background
-      body: SafeArea(
+      // Sin AppBar nadie pide el color de los iconos: el fondo es siempre oscuro.
+      body: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          statusBarBrightness: Brightness.dark,
+          statusBarIconBrightness: Brightness.light,
+        ),
+        child: SafeArea(
         child: Stack(
           children: [
             // Background glowing gradient blobs
@@ -334,7 +341,7 @@ class _PaywallWidgetState extends State<PaywallWidget> {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 
@@ -403,6 +410,8 @@ class _PaywallWidgetState extends State<PaywallWidget> {
     required String? priceText,
     required bool isSpanish,
   }) {
+    final store =
+        defaultTargetPlatform == TargetPlatform.android ? 'Google Play' : 'Apple';
     if (provider.isPremium) {
       return Container(
         padding: const EdgeInsets.all(24),
@@ -589,8 +598,8 @@ class _PaywallWidgetState extends State<PaywallWidget> {
           const Divider(height: 32, color: Color(0xFF312E81)),
           Text(
             isSpanish
-                ? 'Suscripción mensual de renovación automática. El pago se carga a tu cuenta de Apple al confirmar la compra y se renueva cada mes al mismo precio salvo que la canceles al menos 24 horas antes de que termine el periodo en curso. Puedes gestionarla o cancelarla en los ajustes de tu cuenta.'
-                : 'Auto-renewing monthly subscription. Payment is charged to your Apple account at confirmation of purchase and renews every month at the same price unless you cancel at least 24 hours before the end of the current period. You can manage or cancel it in your account settings.',
+                ? 'Suscripción mensual de renovación automática. El pago se carga a tu cuenta de $store al confirmar la compra y se renueva cada mes al mismo precio salvo que la canceles al menos 24 horas antes de que termine el periodo en curso. Puedes gestionarla o cancelarla en los ajustes de tu cuenta.'
+                : 'Auto-renewing monthly subscription. Payment is charged to your $store account at confirmation of purchase and renews every month at the same price unless you cancel at least 24 hours before the end of the current period. You can manage or cancel it in your account settings.',
             textAlign: TextAlign.center,
             style: GoogleFonts.readexPro(
               color: const Color(0xFF94A3B8),
