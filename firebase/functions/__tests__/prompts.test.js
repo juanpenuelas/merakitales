@@ -24,6 +24,12 @@ describe("prompts", () => {
     expect(msgs[0].content).not.toContain("USER FEEDBACK");
   });
 
+  test("asks for a faithful English translation of the Spanish story", () => {
+    expect(TALE_TEXT_PROMPT).not.toMatch(/adaptation/i);
+    expect(TALE_TEXT_PROMPT).toContain("faithful translation of the Spanish version");
+    expect(TALE_TEXT_PROMPT).toContain("The same illustrations are used for every language");
+  });
+
   test("TALE_TEXT_PROMPT mentions 300-500 words and El fin.", () => {
     expect(TALE_TEXT_PROMPT).toContain("300-500 words");
     expect(TALE_TEXT_PROMPT).toContain("El fin.");
