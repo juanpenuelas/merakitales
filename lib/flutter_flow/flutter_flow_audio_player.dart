@@ -17,6 +17,7 @@
  */
 
 import 'dart:math' as math;
+import '/components/speed_selector.dart';
 import 'package:assets_audio_player/assets_audio_player.dart';
 import 'package:flutter/material.dart';
 
@@ -58,6 +59,12 @@ class _FlutterFlowAudioPlayerState extends State<FlutterFlowAudioPlayer>
     with RouteAware {
   AssetsAudioPlayer? _assetsAudioPlayer;
   bool _subscribedRoute = false;
+  double _speed = 1.0;
+
+  void _setSpeed(double speed) {
+    setState(() => _speed = speed);
+    _assetsAudioPlayer?.setPlaySpeed(speed);
+  }
 
   @override
   void initState() {
@@ -76,6 +83,8 @@ class _FlutterFlowAudioPlayerState extends State<FlutterFlowAudioPlayer>
         autoStart: false,
         playInBackground: widget.playInBackground,
       );
+      // Por si se eligió otra velocidad mientras cargaba.
+      if (mounted) await _assetsAudioPlayer?.setPlaySpeed(_speed);
     }
   }
 
@@ -95,6 +104,8 @@ class _FlutterFlowAudioPlayerState extends State<FlutterFlowAudioPlayer>
         old.audio.audioType != widget.audio.audioType;
     final isPlaying = _assetsAudioPlayer?.isPlaying.value ?? false;
     if (changed && !isPlaying) {
+      _speed = 1.0;
+      _assetsAudioPlayer?.setPlaySpeed(_speed);
       openPlayer();
     }
   }
@@ -191,6 +202,12 @@ class _FlutterFlowAudioPlayerState extends State<FlutterFlowAudioPlayer>
                         },
                         activeTrackColor: widget.activeTrackColor,
                         inactiveTrackColor: widget.inactiveTrackColor,
+                      ),
+                      SpeedSelector(
+                        value: _speed,
+                        onChanged: _setSpeed,
+                        isSpanish:
+                            Localizations.localeOf(context).languageCode == 'es',
                       ),
                     ],
                   ),
