@@ -1,34 +1,31 @@
 # App con vídeos
 
-**Estado:** diseño y opción B aprobados por Juan el 2026-12-01.
+**Estado:** aprobado por Juan el 2026-12-01. Ese mismo día cambió los enlaces temporales por enlaces públicos para esta versión.
 
 ## Por qué
-La suscripción debe ofrecer los cuentos en vídeo, y quien no paga no debe poder abrir los vídeos premium con un enlace fijo.
+La suscripción debe ofrecer los cuentos en vídeo, además del audio y el texto.
 
 ## Qué verá el usuario
 - Si el cuento tiene vídeo, puede elegir **Vídeo** (por defecto) o **Audio**. El texto sigue debajo. Solo hay un reproductor en pantalla, así que al cambiar se para el otro y se empieza desde el principio.
-- El vídeo tiene pausa, barra de avance y pantalla completa en horizontal. Se pide el enlace al pulsar Reproducir, no al abrir el cuento.
+- El vídeo tiene pausa, barra de avance y pantalla completa en horizontal. Empieza a cargarse al pulsar Reproducir, no al abrir el cuento.
 - Vídeo y audio: 1×, 1,25×, 1,5×, 1,75× y 2×. Cada cuento empieza a 1×.
 - Sin vídeo, el cuento queda como ahora, con velocidades en el audio.
 - Si el vídeo falla, se muestra un mensaje con **Reintentar**. El audio sigue disponible.
-- Un premium sin suscripción muestra lo mismo que ahora y no pide ningún enlace.
+- Un premium sin suscripción muestra lo mismo que ahora, sin vídeo ni audio.
 - El límite de 7 se sigue contando al abrir el cuento: vídeo y audio cuentan como uno.
 
-## Protección
-1. Los vídeos están en `videos/<tale_id>/<idioma>/<versión>.mp4`, sin acceso público. Las reglas de Storage ya bloquean esa carpeta. Cada documento de `tales` guarda su `video_path`; un idioma nuevo no necesita cambios en la app.
-2. La app llama a `getVideoUrl({ taleDocId, customerId })`. App Check es obligatorio **solo en esta función**. No se activa en Firestore, Storage ni las demás, para no romper las versiones instaladas ni el panel.
-3. Si el cuento es premium, la función pregunta a RevenueCat si `customerId` tiene la suscripción activa. Si RevenueCat no responde, no entrega el enlace y permite reintentar.
-4. El enlace dura una hora. Ni el enlace ni `customerId` se escriben en el registro.
-
-**Límites conocidos:** no impide grabar la pantalla; un enlace se puede compartir hasta que caduca; alguien que conozca el `customerId` de un suscriptor y use la app auténtica podría hacerse pasar por él (la app no tiene cuentas). Los audios siguen siendo públicos.
+## Datos
+Cada documento de `tales` guarda su `video_url`, igual que `audio_url`. Un idioma nuevo no necesita cambios en la app. Los vídeos son públicos y se guardan en `tales/<tale_id>/video_<idioma>_<versión>.mp4`; cada versión tiene una ruta nueva.
 
 ## Opciones
-- A. Enlaces públicos: más sencillo, pero cualquiera con el enlace ve el vídeo.
-- **B. Enlaces temporales (elegida).**
+- **A. Enlaces públicos (elegida para esta versión):** textos y audios premium ya son públicos; proteger solo los vídeos complica la app y deja lo demás abierto.
+- B. Enlaces temporales con App Check y comprobación en RevenueCat: aplazada.
 - C. DRM: más caro y complejo de lo necesario.
 
+**Riesgos aceptados:** quien tenga conocimientos técnicos puede encontrar y descargar los vídeos; cada descarga se paga; hacer privados los archivos más adelante dejaría sin vídeo a las versiones antiguas. Retomar B, para textos, audios y vídeos a la vez, si hay descargas o gastos raros, si copian los vídeos o si la app crece mucho.
+
 ## Fuera de alcance
-Descargas, estadísticas, subtítulos, recordar la posición o la velocidad, cambiar la protección de los audios y activar App Check en otros servicios.
+Protección de los archivos, descargas, estadísticas, subtítulos y recordar la posición o la velocidad.
 
 ## Antes de publicar
-Juan debe aprobar por separado: el permiso para firmar enlaces, App Check, la clave de RevenueCat, el despliegue de `getVideoUrl`, la subida de vídeos y su coste, la política de privacidad revisada (App Check y RevenueCat) y cada envío a las tiendas.
+Juan debe aprobar por separado la subida de los primeros vídeos (con los precios confirmados), la del resto, cada versión nueva, también las de prueba, y la política de privacidad. Se le recomienda crear antes una alerta de gasto, que avisa pero no lo detiene.
