@@ -128,6 +128,27 @@ void main() {
     expect(novedades.tales.map((t) => t.taleId), [2, 1]);
   });
 
+  for (final premiumUser in [false, true]) {
+    test(
+        'cuento gratis con categoria sale en gratis y en su categoria '
+        '(usuario premium: $premiumUser)', () async {
+      final cat = await makeCategory(db, id: 'aventuras', sortOrder: 1);
+      final tales = [
+        await makeTale(db, id: 2, premium: true, categoryId: 'aventuras'),
+        await makeTale(db, id: 1, categoryId: 'aventuras'),
+      ];
+
+      final shelves = buildShelves(
+          tales: tales, categories: [cat], isPremiumUser: premiumUser);
+
+      final gratis = shelves.singleWhere((s) => s.type == ShelfType.gratis);
+      final categoria =
+          shelves.singleWhere((s) => s.type == ShelfType.categoria);
+      expect(gratis.tales.map((t) => t.taleId), [1]);
+      expect(categoria.tales.map((t) => t.taleId), [2, 1]);
+    });
+  }
+
   test('catalogo vacio devuelve cero estanterias', () async {
     final shelves =
         buildShelves(tales: [], categories: [], isPremiumUser: false);
