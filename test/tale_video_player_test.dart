@@ -321,6 +321,119 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
   });
 
+  // En iOS, video_player no avisa si la conexión se queda parada.
+  testWidgets('si se queda cargando 20 segundos, muestra Reintentar',
+      (tester) async {
+    await reproducir(tester);
+    final c = creados.single;
+    await c.seekTo(const Duration(seconds: 60));
+    c.value = c.value.copyWith(isBuffering: true);
+    await tester.pump(const Duration(seconds: 19));
+    expect(find.text('Reintentar'), findsNothing);
+    c.value = c.value.copyWith(isBuffering: false); // ha vuelto la conexión
+    await tester.pump(const Duration(seconds: 30));
+    expect(find.text('Reintentar'), findsNothing);
+
+    c.value = c.value.copyWith(isBuffering: true);
+    c.value = c.value.copyWith(isPlaying: false); // Android avisa después
+    await tester.pump(const Duration(seconds: 21));
+    expect(c.disposed, isTrue);
+    await tester.tap(find.text('Reintentar'));
+    await tester.pump();
+    await tester.pump();
+    expect(creados.last.buscado, const Duration(seconds: 60));
+    expect(creados.last.value.isPlaying, isTrue);
+  });
+
+  testWidgets('si no empieza a cargar en 20 segundos, muestra Reintentar',
+      (tester) async {
+    fabrica = () => FakeController(gate: Completer<void>());
+    await reproducir(tester);
+    await tester.pump(const Duration(seconds: 21));
+    expect(find.text('Reintentar'), findsOneWidget);
+    expect(creados.single.disposed, isTrue);
+  });
+
+  testWidgets('en segundo plano no cuenta como conexión parada',
+      (tester) async {
+    await reproducir(tester);
+    final c = creados.single;
+    c.value = c.value.copyWith(isBuffering: true);
+    await tester.pump();
+    for (final s in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await tester.pump(const Duration(seconds: 30));
+    expect(find.text('Reintentar'), findsNothing);
+  });
+
+  testWidgets('la barra no desaparece mientras se arrastra', (tester) async {
+    await reproducir(tester);
+    await tester.tap(find.byTooltip('Pantalla completa'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    final barra = tester.getRect(find.byType(Slider));
+    final dedo = await tester.startGesture(barra.center);
+    await dedo.moveBy(const Offset(40, 0));
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.byType(Slider), findsOneWidget);
+    await dedo.moveBy(const Offset(40, 0));
+    await dedo.up();
+    await tester.pump();
+    expect(creados.single.buscado, greaterThan(const Duration(seconds: 90)));
+
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.byType(Slider), findsNothing);
+  });
+
+  testWidgets('los controles no tapan el vídeo después de una carga',
+      (tester) async {
+    await reproducir(tester);
+    await tester.tap(find.byTooltip('Pantalla completa'));
+    await tester.pump();
+    final c = creados.single;
+    // En Android, isPlaying es falso mientras carga.
+    c.value = c.value.copyWith(isBuffering: true, isPlaying: false);
+    await tester.pump(const Duration(seconds: 4));
+    c.value = c.value.copyWith(isBuffering: false, isPlaying: true);
+    await tester.pump();
+    expect(find.byType(Slider), findsNothing);
+  });
+
+  testWidgets('al reanudar, los controles siguen visibles 3 segundos',
+      (tester) async {
+    await reproducir(tester);
+    await tester.tap(find.byTooltip('Pantalla completa'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    await creados.single.pause();
+    await tester.pump();
+    await tester.tap(find.byTooltip('Reproducir'));
+    await tester.pump();
+    expect(creados.single.value.isPlaying, isTrue);
+    expect(find.byType(Slider), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.byType(Slider), findsNothing);
+  });
+
+  testWidgets('la rueda sale al cargar, pero no al terminar', (tester) async {
+    await reproducir(tester);
+    final c = creados.single;
+    c.value = c.value.copyWith(isBuffering: true, isPlaying: false);
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    c.value = c.value.copyWith(isCompleted: true);
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
   for (final caso in ['desaparece el reproductor', 'falla el vídeo']) {
     testWidgets('a pantalla completa, si $caso, se cierra sin errores',
         (tester) async {

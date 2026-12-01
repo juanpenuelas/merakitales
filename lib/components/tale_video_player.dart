@@ -39,6 +39,7 @@ class _TaleVideoPlayerState extends State<TaleVideoPlayer>
     with WidgetsBindingObserver, RouteAware {
   VideoPlayerController? _controller;
   Route<void>? _fullscreen;
+  Timer? _stallTimer;
   Duration _position = Duration.zero;
   double _speed = 1.0;
   bool _failed = false;
@@ -91,6 +92,7 @@ class _TaleVideoPlayerState extends State<TaleVideoPlayer>
 
   void _pause() {
     _playWhenReady = false;
+    _stopStallTimer();
     final c = _controller;
     if (c != null && c.value.isInitialized) c.pause();
   }
@@ -103,6 +105,7 @@ class _TaleVideoPlayerState extends State<TaleVideoPlayer>
       _failed = false;
       _playWhenReady = true;
     });
+    _startStallTimer(c);
     try {
       await c.initialize();
       if (!mounted || c != _controller) return;
@@ -127,6 +130,20 @@ class _TaleVideoPlayerState extends State<TaleVideoPlayer>
     }
     _position = c.value.position;
     _keepScreenOn(c.value.isPlaying);
+    if (!c.value.isBuffering || c.value.isCompleted) {
+      _stopStallTimer();
+    } else if (c.value.isPlaying) {
+      _startStallTimer(c);
+    }
+  }
+
+  // En iOS, video_player no avisa si la conexión se queda parada.
+  void _startStallTimer(VideoPlayerController c) =>
+      _stallTimer ??= Timer(const Duration(seconds: 20), () => _fail(c));
+
+  void _stopStallTimer() {
+    _stallTimer?.cancel();
+    _stallTimer = null;
   }
 
   void _fail(VideoPlayerController c) {
@@ -141,6 +158,7 @@ class _TaleVideoPlayerState extends State<TaleVideoPlayer>
   void _release() {
     final c = _controller;
     _controller = null;
+    _stopStallTimer();
     _keepScreenOn(false);
     c?.removeListener(_onValue);
     c?.dispose();
@@ -295,7 +313,8 @@ class _Picture extends StatelessWidget {
           alignment: Alignment.center,
           children: [
             VideoPlayer(controller),
-            if (controller.value.isBuffering && controller.value.isPlaying)
+            // En Android, isPlaying es falso mientras carga.
+            if (controller.value.isBuffering && !controller.value.isCompleted)
               const CircularProgressIndicator(color: Colors.white),
           ],
         ),
@@ -308,14 +327,12 @@ class _Controls extends StatelessWidget {
     required this.isSpanish,
     required this.fullscreen,
     required this.onFullscreen,
-    this.onUsed,
   });
 
   final VideoPlayerController controller;
   final bool isSpanish;
   final bool fullscreen;
   final VoidCallback onFullscreen;
-  final VoidCallback? onUsed;
 
   @override
   Widget build(BuildContext context) {
@@ -327,10 +344,7 @@ class _Controls extends StatelessWidget {
         PositionSeekWidget(
           currentPosition: value.position,
           duration: value.duration,
-          seekTo: (position) {
-            controller.seekTo(position);
-            onUsed?.call();
-          },
+          seekTo: controller.seekTo,
           activeTrackColor: Colors.white,
           inactiveTrackColor: Colors.white30,
         ),
@@ -342,10 +356,8 @@ class _Controls extends StatelessWidget {
                   : t('Reproducir', 'Play'),
               color: Colors.white,
               iconSize: 32,
-              onPressed: () {
-                value.isPlaying ? controller.pause() : controller.play();
-                onUsed?.call();
-              },
+              onPressed: () =>
+                  value.isPlaying ? controller.pause() : controller.play(),
               icon: Icon(value.isPlaying
                   ? Icons.pause_rounded
                   : Icons.play_arrow_rounded),
@@ -430,17 +442,19 @@ class _FullscreenVideoState extends State<_FullscreenVideo> {
 
   void _scheduleHide() {
     _hideTimer?.cancel();
+    if (!_showControls) setState(() => _showControls = true);
     _hideTimer = Timer(const Duration(seconds: 3), () {
       if (!mounted || MediaQuery.accessibleNavigationOf(context)) return;
-      if (widget.controller.value.isPlaying) {
-        setState(() => _showControls = false);
-      }
+      setState(() => _showControls = false); // en pausa se ven igualmente
     });
   }
 
   void _toggleControls() {
-    setState(() => _showControls = !_showControls);
-    if (_showControls) _scheduleHide();
+    if (_showControls) {
+      setState(() => _showControls = false);
+    } else {
+      _scheduleHide();
+    }
   }
 
   @override
@@ -462,12 +476,18 @@ class _FullscreenVideoState extends State<_FullscreenVideo> {
                       color: Colors.black54,
                       child: SafeArea(
                         top: false,
-                        child: _Controls(
-                          controller: widget.controller,
-                          isSpanish: widget.isSpanish,
-                          fullscreen: true,
-                          onFullscreen: () => Navigator.of(context).pop(),
-                          onUsed: _scheduleHide,
+                        // Con el dedo encima no se ocultan: se perdería el
+                        // salto al arrastrar la barra.
+                        child: Listener(
+                          onPointerDown: (_) => _hideTimer?.cancel(),
+                          onPointerUp: (_) => _scheduleHide(),
+                          onPointerCancel: (_) => _scheduleHide(),
+                          child: _Controls(
+                            controller: widget.controller,
+                            isSpanish: widget.isSpanish,
+                            fullscreen: true,
+                            onFullscreen: () => Navigator.of(context).pop(),
+                          ),
                         ),
                       ),
                     ),

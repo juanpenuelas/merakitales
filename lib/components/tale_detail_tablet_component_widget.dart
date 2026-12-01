@@ -365,6 +365,8 @@ class _TaleDetailTabletComponentWidgetState
                         child: Padding(
                           padding: EdgeInsets.all(12.0),
                           child: SingleChildScrollView(
+                            // Al girar se cambia de diseño: así no vuelve al principio.
+                            key: const PageStorageKey('cuento-tableta'),
                             child: Column(
                               mainAxisSize: MainAxisSize.max,
                               crossAxisAlignment: CrossAxisAlignment.start,

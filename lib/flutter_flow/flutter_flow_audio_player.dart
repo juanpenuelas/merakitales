@@ -66,6 +66,24 @@ class _FlutterFlowAudioPlayerState extends State<FlutterFlowAudioPlayer>
     _assetsAudioPlayer?.setPlaySpeed(speed);
   }
 
+  Future<void> _playOrPause() async {
+    final player = _assetsAudioPlayer!;
+    final wasPlaying = player.isPlaying.value;
+    try {
+      await player.playOrPause();
+    } catch (_) {
+      if (mounted) rethrow; // si se ha cerrado, el plugin falla al avisar
+    }
+    if (!mounted) {
+      // Android no puede parar un audio mientras lo abre: se para al acabar.
+      await player.stop();
+    } else if (!wasPlaying) {
+      // Android olvida la velocidad elegida cuando el audio está parado.
+      // Tras una pausa no se aplica: en iOS podría reanudar el audio.
+      await player.setPlaySpeed(_speed);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -180,7 +198,7 @@ class _FlutterFlowAudioPlayerState extends State<FlutterFlowAudioPlayer>
                             child: Material(
                               color: Colors.transparent,
                               child: IconButton(
-                                onPressed: _assetsAudioPlayer!.playOrPause,
+                                onPressed: _playOrPause,
                                 icon: Icon(
                                   (isPlaying)
                                       ? Icons.pause_circle_filled_rounded
