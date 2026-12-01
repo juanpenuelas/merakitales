@@ -113,32 +113,30 @@ class _PublishedListPageState extends State<PublishedListPage> {
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              if (t.isPremiumTale) ...[
-                                DropdownButton<String?>(
-                                  key: Key('cat_dd_${t.taleId}'),
-                                  value: categories.any((c) => c.id == t.categoryId)
-                                      ? t.categoryId
-                                      : null,
-                                  hint: const Text('Sin categoría'),
-                                  underline: const SizedBox.shrink(),
-                                  items: [
-                                    const DropdownMenuItem<String?>(
-                                      value: null,
-                                      child: Text('Sin categoría'),
-                                    ),
-                                    for (final c in categories)
-                                      DropdownMenuItem<String?>(
-                                        value: c.id,
-                                        child: Text(
-                                          '${c.emoji} ${c.nameEs}'.trim(),
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
+                              DropdownButton<String?>(
+                                key: Key('cat_dd_${t.taleId}'),
+                                value: categories.any((c) => c.id == t.categoryId)
+                                    ? t.categoryId
+                                    : null,
+                                hint: const Text('Sin categoría'),
+                                underline: const SizedBox.shrink(),
+                                items: [
+                                  const DropdownMenuItem<String?>(
+                                    value: null,
+                                    child: Text('Sin categoría'),
+                                  ),
+                                  for (final c in categories)
+                                    DropdownMenuItem<String?>(
+                                      value: c.id,
+                                      child: Text(
+                                        '${c.emoji} ${c.nameEs}'.trim(),
+                                        overflow: TextOverflow.ellipsis,
                                       ),
-                                  ],
-                                  onChanged: (value) => _setCategory(t, value),
-                                ),
-                                const SizedBox(width: AppSpacing.sm),
-                              ],
+                                    ),
+                                ],
+                                onChanged: (value) => _setCategory(t, value),
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
                               TextButton.icon(
                                 onPressed: () => _retract(t),
                                 icon: const Icon(Icons.undo),
