@@ -1,4 +1,6 @@
 import '/backend/backend.dart';
+import '/components/tale_media.dart';
+import '/components/tale_video_player.dart';
 import '/flutter_flow/flutter_flow_animations.dart';
 import '/flutter_flow/flutter_flow_audio_player.dart';
 import '/flutter_flow/flutter_flow_expanded_image_view.dart';
@@ -18,9 +20,13 @@ class TaleDetailMobileComponentWidget extends StatefulWidget {
   const TaleDetailMobileComponentWidget({
     super.key,
     required this.taleDetailParameter,
+    required this.mediaKey,
   });
 
   final TalesRecord? taleDetailParameter;
+
+  /// La misma en las dos pantallas: al girar el móvil, la reproducción sigue.
+  final GlobalKey mediaKey;
 
   @override
   State<TaleDetailMobileComponentWidget> createState() =>
@@ -292,6 +298,8 @@ class _TaleDetailMobileComponentWidgetState
               child: Padding(
                 padding: EdgeInsets.all(12.0),
                 child: SingleChildScrollView(
+                  // Al girar se cambia de diseño: así no vuelve al principio.
+                  key: const PageStorageKey('cuento-movil'),
                   child: Column(
                     mainAxisSize: MainAxisSize.max,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -398,69 +406,83 @@ class _TaleDetailMobileComponentWidgetState
                         color: FlutterFlowTheme.of(context).alternate,
                       ).animateOnPageLoad(
                           animationsMap['dividerOnPageLoadAnimation1']!),
-                      if (valueOrDefault<bool>(
-                        widget.taleDetailParameter?.hasAudioUrl(),
-                        false,
-                      ) && !showPremiumTeaser)
+                      if (!showPremiumTeaser)
                         Padding(
                           padding: EdgeInsetsDirectional.fromSTEB(
                               4.0, 8.0, 4.0, 8.0),
-                          child: FlutterFlowAudioPlayer(
-                            audio: Audio.network(
-                              widget.taleDetailParameter!.audioUrl,
-                              metas: Metas(
-                                title: 'Audio',
-                              ),
-                            ),
-                            titleTextStyle: FlutterFlowTheme.of(context)
-                                .titleLarge
-                                .override(
-                                  font: GoogleFonts.outfit(
-                                    fontWeight: FlutterFlowTheme.of(context)
-                                        .titleLarge
-                                        .fontWeight,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .titleLarge
-                                        .fontStyle,
+                          child: TaleMedia(
+                            key: widget.mediaKey,
+                            isSpanish:
+                                Localizations.localeOf(context).languageCode == 'es',
+                            video: (widget.taleDetailParameter?.videoUrl ?? '').isEmpty
+                                ? null
+                                : TaleVideoPlayer(
+                                    key: ValueKey(widget.taleDetailParameter!.videoUrl),
+                                    url: widget.taleDetailParameter!.videoUrl,
+                                    posterUrl: widget.taleDetailParameter!.imageUrl640px,
+                                    isSpanish: Localizations.localeOf(context)
+                                            .languageCode ==
+                                        'es',
                                   ),
-                                  letterSpacing: 0.0,
-                                  fontWeight: FlutterFlowTheme.of(context)
-                                      .titleLarge
-                                      .fontWeight,
-                                  fontStyle: FlutterFlowTheme.of(context)
-                                      .titleLarge
-                                      .fontStyle,
+                            audio: (widget.taleDetailParameter?.audioUrl ?? '').isEmpty
+                                ? null
+                                : FlutterFlowAudioPlayer(
+                                audio: Audio.network(
+                                  widget.taleDetailParameter!.audioUrl,
+                                  metas: Metas(
+                                    title: 'Audio',
+                                  ),
                                 ),
-                            playbackDurationTextStyle:
-                                FlutterFlowTheme.of(context)
-                                    .labelMedium
+                                titleTextStyle: FlutterFlowTheme.of(context)
+                                    .titleLarge
                                     .override(
-                                      font: GoogleFonts.readexPro(
+                                      font: GoogleFonts.outfit(
                                         fontWeight: FlutterFlowTheme.of(context)
-                                            .labelMedium
+                                            .titleLarge
                                             .fontWeight,
                                         fontStyle: FlutterFlowTheme.of(context)
-                                            .labelMedium
+                                            .titleLarge
                                             .fontStyle,
                                       ),
                                       letterSpacing: 0.0,
                                       fontWeight: FlutterFlowTheme.of(context)
-                                          .labelMedium
+                                          .titleLarge
                                           .fontWeight,
                                       fontStyle: FlutterFlowTheme.of(context)
-                                          .labelMedium
+                                          .titleLarge
                                           .fontStyle,
                                     ),
-                            fillColor: FlutterFlowTheme.of(context)
-                                .secondaryBackground,
-                            playbackButtonColor:
-                                FlutterFlowTheme.of(context).primary,
-                            activeTrackColor:
-                                FlutterFlowTheme.of(context).alternate,
-                            elevation: 4.0,
-                            pauseOnNavigate: false,
-                            playInBackground:
-                                PlayInBackground.disabledRestoreOnForeground,
+                                playbackDurationTextStyle:
+                                    FlutterFlowTheme.of(context)
+                                        .labelMedium
+                                        .override(
+                                          font: GoogleFonts.readexPro(
+                                            fontWeight: FlutterFlowTheme.of(context)
+                                                .labelMedium
+                                                .fontWeight,
+                                            fontStyle: FlutterFlowTheme.of(context)
+                                                .labelMedium
+                                                .fontStyle,
+                                          ),
+                                          letterSpacing: 0.0,
+                                          fontWeight: FlutterFlowTheme.of(context)
+                                              .labelMedium
+                                              .fontWeight,
+                                          fontStyle: FlutterFlowTheme.of(context)
+                                              .labelMedium
+                                              .fontStyle,
+                                        ),
+                                fillColor: FlutterFlowTheme.of(context)
+                                    .secondaryBackground,
+                                playbackButtonColor:
+                                    FlutterFlowTheme.of(context).primary,
+                                activeTrackColor:
+                                    FlutterFlowTheme.of(context).alternate,
+                                elevation: 4.0,
+                                pauseOnNavigate: false,
+                                playInBackground:
+                                    PlayInBackground.disabledRestoreOnForeground,
+                                  ),
                           ),
                         ),
                       if (showPremiumTeaser)
