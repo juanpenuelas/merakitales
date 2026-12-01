@@ -8,6 +8,7 @@ Widget _app({
   bool isSpanish = true,
 }) =>
     MaterialApp(
+      theme: ThemeData(useMaterial3: false), // como la app
       home: Scaffold(
         body: SpeedSelector(
           value: value,

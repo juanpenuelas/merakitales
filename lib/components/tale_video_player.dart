@@ -189,15 +189,18 @@ class _TaleVideoPlayerState extends State<TaleVideoPlayer>
           Center(
             child: _controller != null
                 ? const CircularProgressIndicator(color: Colors.white)
-                : IconButton.filled(
-                    tooltip: _t('Reproducir', 'Play'),
-                    iconSize: 48,
-                    style: IconButton.styleFrom(
-                      backgroundColor: const Color(0xFF2D5A3D),
-                      foregroundColor: Colors.white,
+                // La app usa Material 2, que ignora IconButton.filled.
+                : Material(
+                    color: const Color(0xFF2D5A3D),
+                    shape: const CircleBorder(),
+                    clipBehavior: Clip.antiAlias,
+                    child: IconButton(
+                      tooltip: _t('Reproducir', 'Play'),
+                      iconSize: 48,
+                      color: Colors.white,
+                      onPressed: _start,
+                      icon: const Icon(Icons.play_arrow_rounded),
                     ),
-                    onPressed: _start,
-                    icon: const Icon(Icons.play_arrow_rounded),
                   ),
           ),
         ],

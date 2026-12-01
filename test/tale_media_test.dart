@@ -37,7 +37,7 @@ void main() {
         video: video ? _Reproductor('vídeo', eventos) : null,
         audio: audio ? _Reproductor('audio', eventos) : null,
       );
-  Widget app(Widget child) => MaterialApp(home: Scaffold(body: child));
+  Widget app(Widget child) => MaterialApp(theme: ThemeData(useMaterial3: false), home: Scaffold(body: child));
 
   testWidgets('empieza en Vídeo y solo existe un reproductor', (tester) async {
     await tester.pumpWidget(app(media()));

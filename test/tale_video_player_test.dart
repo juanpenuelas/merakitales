@@ -95,6 +95,7 @@ void main() {
         },
       );
   Widget app([Widget? child]) => MaterialApp(
+        theme: ThemeData(useMaterial3: false), // como la app
         navigatorObservers: [routeObserver],
         home: Scaffold(
             body: SingleChildScrollView(child: child ?? reproductor())),
@@ -120,6 +121,18 @@ void main() {
     expect(creados, hasLength(1));
     expect(creados.single.value.isPlaying, isTrue);
     expect(creados.single.value.playbackSpeed, 1.0);
+  });
+
+  testWidgets('el botón de Reproducir se ve sobre la portada', (tester) async {
+    await tester.pumpWidget(app());
+    final icono = tester.element(find.byIcon(Icons.play_arrow_rounded));
+    expect(IconTheme.of(icono).color, Colors.white);
+    final fondo = tester.widget<Material>(find
+        .ancestor(
+            of: find.byIcon(Icons.play_arrow_rounded),
+            matching: find.byType(Material))
+        .first);
+    expect(fondo.color, const Color(0xFF2D5A3D));
   });
 
   testWidgets('dos toques seguidos cargan una sola vez', (tester) async {
