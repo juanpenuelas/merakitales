@@ -11,9 +11,9 @@ import '/flutter_flow/flutter_flow_audio_player.dart'
 import '/flutter_flow/flutter_flow_util.dart' show routeObserver;
 
 // video_player no evita que se apague la pantalla.
-const _screenChannel = MethodChannel('merakitales/screen');
+const screenChannel = MethodChannel('merakitales/screen');
 
-VideoPlayerController _networkController(Uri url) =>
+VideoPlayerController networkVideoController(Uri url) =>
     VideoPlayerController.networkUrl(url);
 
 /// Vídeo de un cuento. No descarga nada hasta pulsar Reproducir.
@@ -23,7 +23,7 @@ class TaleVideoPlayer extends StatefulWidget {
     required this.url,
     required this.posterUrl,
     required this.isSpanish,
-    this.createController = _networkController,
+    this.createController = networkVideoController,
   });
 
   final String url;
@@ -171,7 +171,7 @@ class _TaleVideoPlayerState extends State<TaleVideoPlayer>
   void _keepScreenOn(bool on) {
     if (on == _screenOn) return;
     _screenOn = on;
-    _screenChannel.invokeMethod<void>('keepOn', on).ignore();
+    screenChannel.invokeMethod<void>('keepOn', on).ignore();
   }
 
   void _setSpeed(double speed) {
