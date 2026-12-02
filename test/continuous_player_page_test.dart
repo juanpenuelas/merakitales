@@ -128,8 +128,8 @@ void main() {
     await tester.pump();
   }
 
-  void hasta30s(FakeController c) => c.value =
-      c.value.copyWith(position: c.value.duration - const Duration(seconds: 30));
+  void hasta30s(FakeController c) => c.value = c.value
+      .copyWith(position: c.value.duration - const Duration(seconds: 30));
 
   List<dynamic> orientaciones() => sistema
       .where((c) => c.method == 'SystemChrome.setPreferredOrientations')
@@ -285,6 +285,54 @@ void main() {
     await cerrar(tester);
   });
 
+  testWidgets('en segundo plano deja de descargar el que aún carga',
+      (tester) async {
+    fabrica = () => FakeController(gate: Completer<void>()); // no termina
+    await abrir(tester);
+    final c = creados.single;
+    for (final s in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    expect(c.disposed, isTrue);
+    for (final s in [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await tester.pump(const Duration(seconds: 30));
+    expect(creados, hasLength(1));
+    expect(creados.where((c) => c.value.isPlaying), isEmpty);
+
+    fabrica = FakeController.new;
+    await tester.tap(find.byTooltip('Reproducir'));
+    await tester.pump();
+    await tester.pump();
+    expect(creados, hasLength(2));
+    expect(urls[1], urls[0]); // el mismo cuento
+    expect(creados[1].plays, 1);
+    await cerrar(tester);
+  });
+
+  testWidgets('abierto en horizontal no pasa por la vertical', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 400);
+    addTearDown(tester.view.reset);
+    await abrir(tester);
+    await tester.tap(find.text('Salir'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(orientaciones(), isNotEmpty);
+    expect(orientaciones(),
+        isNot(contains(equals(['DeviceOrientation.portraitUp']))));
+    expect(orientaciones().last, isEmpty);
+  });
+
   testWidgets('al salir se libera todo', (tester) async {
     final avisos = <Object?>[];
     const canal = MethodChannel('merakitales/screen');
@@ -295,6 +343,10 @@ void main() {
     });
     addTearDown(() => tester.binding.defaultBinaryMessenger
         .setMockMethodCallHandler(canal, null));
+    // Se abre en vertical, como un móvil.
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(400, 800);
+    addTearDown(tester.view.reset);
 
     await abrir(tester);
     hasta30s(creados.single);

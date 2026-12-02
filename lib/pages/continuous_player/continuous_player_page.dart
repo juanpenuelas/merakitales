@@ -46,6 +46,8 @@ class _ContinuousPlayerPageState extends State<ContinuousPlayerPage>
   Future<void>? _nextInit;
   Timer? _stallTimer;
   Timer? _hideTimer;
+  Duration _resumeAt = Duration.zero; // si se liberó en segundo plano
+  late final bool _wasPortrait;
   int _failures = 0;
   bool _playWhenReady = true;
   bool _screenOn = false;
@@ -59,8 +61,11 @@ class _ContinuousPlayerPageState extends State<ContinuousPlayerPage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    // Como la pantalla completa de TaleVideoPlayer: vertical antes de girar.
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    // Sin dependencia: no hace falta reconstruir al girar.
+    _wasPortrait =
+        context.getInheritedWidgetOfExactType<MediaQuery>()?.data.orientation ==
+            Orientation.portrait;
+    _lockPortrait();
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
@@ -77,14 +82,21 @@ class _ContinuousPlayerPageState extends State<ContinuousPlayerPage>
     _hideTimer?.cancel();
     _releaseCurrent();
     _releaseNext();
-    // Sin fijar la vertical, el iPhone se queda en horizontal.
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    _lockPortrait();
     SystemChrome.setPreferredOrientations([]);
     SystemChrome.setEnabledSystemUIMode(
       SystemUiMode.manual,
       overlays: SystemUiOverlay.values,
     );
     super.dispose();
+  }
+
+  // Como _FullscreenVideoState: sin fijar la vertical al entrar y al salir,
+  // el iPhone se queda en horizontal.
+  void _lockPortrait() {
+    if (_wasPortrait) {
+      SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    }
   }
 
   // `hidden` llega antes que `paused`: video_player ya lo encuentra pausado
@@ -94,12 +106,18 @@ class _ContinuousPlayerPageState extends State<ContinuousPlayerPage>
     if (state == AppLifecycleState.hidden ||
         state == AppLifecycleState.paused) {
       _pause();
-      _releaseNext(); // en segundo plano no se descarga nada
+      // En segundo plano no se descarga nada: se libera lo que aún carga.
+      _releaseNext();
+      final c = _controller;
+      if (c != null && (!c.value.isInitialized || c.value.isBuffering)) {
+        _resumeAt = c.value.position;
+        setState(_releaseCurrent);
+      }
     }
   }
 
   /// Carga y reproduce `_queue.current`; usa el preparado si es el suyo.
-  Future<void> _load() async {
+  Future<void> _load({Duration from = Duration.zero}) async {
     final tale = _queue.current;
     _releaseCurrent();
     var c = _next;
@@ -116,6 +134,7 @@ class _ContinuousPlayerPageState extends State<ContinuousPlayerPage>
     _startStallTimer(c);
     try {
       await init;
+      if (from > Duration.zero) await c.seekTo(from);
       if (!mounted || c != _controller) return;
       c.addListener(_onValue);
       _onValue();
@@ -232,7 +251,12 @@ class _ContinuousPlayerPageState extends State<ContinuousPlayerPage>
 
   void _togglePlay() {
     final c = _controller;
-    if (c == null) return;
+    if (c == null) {
+      // Se liberó en segundo plano: vuelve a cargar el mismo cuento.
+      setState(() => _playWhenReady = true);
+      _load(from: _resumeAt);
+      return;
+    }
     if (_playWhenReady) return _pause();
     setState(() => _playWhenReady = true);
     // Si aún carga, _load lo reproducirá al terminar.
@@ -353,8 +377,8 @@ class _ContinuousPlayerPageState extends State<ContinuousPlayerPage>
                         _queue.current.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            color: Colors.white, fontSize: 20),
+                        style:
+                            const TextStyle(color: Colors.white, fontSize: 20),
                       ),
                     ),
                     _exitButton(),
@@ -370,8 +394,7 @@ class _ContinuousPlayerPageState extends State<ContinuousPlayerPage>
                     const SizedBox(width: 24),
                     _playWhenReady
                         ? button(_t('Pausar', 'Pause'), Icons.pause_rounded,
-                            _togglePlay,
-                            size: 64)
+                            _togglePlay, size: 64)
                         : button(_t('Reproducir', 'Play'),
                             Icons.play_arrow_rounded, _togglePlay,
                             size: 64),
@@ -415,9 +438,11 @@ class _ContinuousPlayerPageState extends State<ContinuousPlayerPage>
         fit: StackFit.expand,
         children: [
           Center(
-            child: c == null
-                ? const CircularProgressIndicator(color: Colors.white)
-                : _picture(c),
+            child: c != null
+                ? _picture(c)
+                : _playWhenReady
+                    ? const CircularProgressIndicator(color: Colors.white)
+                    : null,
           ),
           if (_showControls || !_playWhenReady) _controls(),
         ],
