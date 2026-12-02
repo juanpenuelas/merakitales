@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 
 import '/backend/backend.dart';
 import '/components/drawer_component_widget.dart';
+import '/components/continuous_play_button.dart';
 import '/components/premium_upsell_card.dart';
 import '/components/shelf_row.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -220,7 +221,10 @@ class _LibraryHomeWidgetState extends State<LibraryHomeWidget> {
                         isPremiumUser: isPremiumUser,
                       );
 
-                      final rows = <Widget>[];
+                      final rows = <Widget>[
+                        ContinuousPlayButton(
+                            tales: talesSnap.data!, compact: false),
+                      ];
                       var shelvesPintadas = 0;
                       for (final shelf in shelves) {
                         rows.add(ShelfRow(

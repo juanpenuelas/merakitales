@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:merakitales/components/parental_gate.dart';
 import 'package:merakitales/components/subscription_legal_links.dart';
+import 'package:merakitales/services/plan_pricing.dart';
 import 'package:merakitales/services/subscription_service.dart';
 
 class PaywallWidget extends StatefulWidget {
@@ -20,6 +21,8 @@ class PaywallWidget extends StatefulWidget {
 
 class _PaywallWidgetState extends State<PaywallWidget> {
   bool _isProcessingGatedAction = false;
+  // El anual es el plan marcado por defecto; true si el usuario elige el mensual.
+  bool _chooseMonthly = false;
 
   @override
   void initState() {
@@ -183,13 +186,19 @@ class _PaywallWidgetState extends State<PaywallWidget> {
     // las offerings, y eso es exactamente lo que vio App Review mientras el
     // precio de verdad era otro.
     Package? monthlyPackage;
+    Package? annualPackage;
     String? formattedPrice;
 
     if (provider.offerings != null && provider.offerings!.current != null) {
       monthlyPackage = provider.offerings!.current!.monthly;
-      if (monthlyPackage != null) {
-        formattedPrice = monthlyPackage.storeProduct.priceString;
-      }
+      annualPackage = provider.offerings!.current!.annual;
+    }
+    // Plan marcado: el anual salvo que se haya elegido el mensual (o no exista).
+    final selectedPackage = _chooseMonthly
+        ? (monthlyPackage ?? annualPackage)
+        : (annualPackage ?? monthlyPackage);
+    if (monthlyPackage != null) {
+      formattedPrice = monthlyPackage.storeProduct.priceString;
     }
 
     final priceText = formattedPrice == null
@@ -311,6 +320,8 @@ class _PaywallWidgetState extends State<PaywallWidget> {
                                         context: context,
                                         provider: provider,
                                         monthlyPackage: monthlyPackage,
+                                        annualPackage: annualPackage,
+                                        selectedPackage: selectedPackage,
                                         formattedPrice: formattedPrice,
                                         priceText: priceText,
                                         isSpanish: isSpanish,
@@ -326,6 +337,8 @@ class _PaywallWidgetState extends State<PaywallWidget> {
                                       context: context,
                                       provider: provider,
                                       monthlyPackage: monthlyPackage,
+                                      annualPackage: annualPackage,
+                                      selectedPackage: selectedPackage,
                                       formattedPrice: formattedPrice,
                                       priceText: priceText,
                                       isSpanish: isSpanish,
@@ -406,6 +419,8 @@ class _PaywallWidgetState extends State<PaywallWidget> {
     required BuildContext context,
     required PremiumProvider provider,
     required Package? monthlyPackage,
+    required Package? annualPackage,
+    required Package? selectedPackage,
     required String? formattedPrice,
     required String? priceText,
     required bool isSpanish,
@@ -464,7 +479,8 @@ class _PaywallWidgetState extends State<PaywallWidget> {
       );
     }
 
-    final isPreviewOnly = kIsWeb || monthlyPackage == null;
+    final isPreviewOnly = kIsWeb || selectedPackage == null;
+    final isAnnual = selectedPackage != null && selectedPackage == annualPackage;
 
     return Container(
       padding: const EdgeInsets.all(24),
@@ -494,25 +510,52 @@ class _PaywallWidgetState extends State<PaywallWidget> {
           const SizedBox(height: 16),
           
           // Package details
-          Text(
-            isSpanish ? 'Suscripción Mensual' : 'Monthly Subscription',
-            style: GoogleFonts.outfit(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 8),
-
-          if (priceText != null)
+          if (annualPackage == null) ...[
             Text(
-              priceText,
+              isSpanish ? 'Suscripción Mensual' : 'Monthly Subscription',
               style: GoogleFonts.outfit(
-                color: const Color(0xFF818CF8),
-                fontSize: 26,
+                color: Colors.white,
+                fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
             ),
+            const SizedBox(height: 8),
+            if (priceText != null)
+              Text(
+                priceText,
+                style: GoogleFonts.outfit(
+                  color: const Color(0xFF818CF8),
+                  fontSize: 26,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+          ] else ...[
+            _buildPlanCard(
+              selected: isAnnual,
+              onTap: () => setState(() => _chooseMonthly = false),
+              title: isSpanish ? 'Anual' : 'Yearly',
+              price: isSpanish
+                  ? '${annualPackage.storeProduct.priceString} / año'
+                  : '${annualPackage.storeProduct.priceString} / year',
+              detail: annualPackage.storeProduct.pricePerMonthString == null
+                  ? null
+                  : (isSpanish
+                      ? 'Solo ${annualPackage.storeProduct.pricePerMonthString} al mes'
+                      : 'Only ${annualPackage.storeProduct.pricePerMonthString} a month'),
+              badge: _savingsBadge(monthlyPackage, annualPackage, isSpanish),
+            ),
+            if (monthlyPackage != null) ...[
+              const SizedBox(height: 12),
+              _buildPlanCard(
+                selected: !isAnnual,
+                onTap: () => setState(() => _chooseMonthly = true),
+                title: isSpanish ? 'Mensual' : 'Monthly',
+                price: isSpanish
+                    ? '${monthlyPackage.storeProduct.priceString} / mes'
+                    : '${monthlyPackage.storeProduct.priceString} / month',
+              ),
+            ],
+          ],
           const SizedBox(height: 16),
 
           if (isPreviewOnly && kIsWeb)
@@ -549,7 +592,7 @@ class _PaywallWidgetState extends State<PaywallWidget> {
           InkWell(
             onTap: isPreviewOnly
                 ? null
-                : () => _handlePurchase(context, provider, monthlyPackage),
+                : () => _handlePurchase(context, provider, selectedPackage),
             borderRadius: BorderRadius.circular(14),
             child: Container(
               width: double.infinity,
@@ -597,7 +640,11 @@ class _PaywallWidgetState extends State<PaywallWidget> {
           // que estar en el propio flujo de compra, no solo en la ficha.
           const Divider(height: 32, color: Color(0xFF312E81)),
           Text(
-            isSpanish
+            isAnnual
+                ? (isSpanish
+                    ? 'Suscripción anual de renovación automática. El pago se carga a tu cuenta de $store al confirmar la compra y se renueva cada año al mismo precio salvo que la canceles al menos 24 horas antes de que termine el periodo en curso. Puedes gestionarla o cancelarla en los ajustes de tu cuenta.'
+                    : 'Auto-renewing yearly subscription. Payment is charged to your $store account at confirmation of purchase and renews every year at the same price unless you cancel at least 24 hours before the end of the current period. You can manage or cancel it in your account settings.')
+                : isSpanish
                 ? 'Suscripción mensual de renovación automática. El pago se carga a tu cuenta de $store al confirmar la compra y se renueva cada mes al mismo precio salvo que la canceles al menos 24 horas antes de que termine el periodo en curso. Puedes gestionarla o cancelarla en los ajustes de tu cuenta.'
                 : 'Auto-renewing monthly subscription. Payment is charged to your $store account at confirmation of purchase and renews every month at the same price unless you cancel at least 24 hours before the end of the current period. You can manage or cancel it in your account settings.',
             textAlign: TextAlign.center,
@@ -613,6 +660,109 @@ class _PaywallWidgetState extends State<PaywallWidget> {
             color: const Color(0xFFC7D2FE),
           ),
         ],
+      ),
+    );
+  }
+
+  String? _savingsBadge(Package? monthly, Package annual, bool isSpanish) {
+    if (monthly == null) return null;
+    final n = annualSavingsPercent(
+      monthlyPrice: monthly.storeProduct.price,
+      annualPrice: annual.storeProduct.price,
+    );
+    if (n == null) return null;
+    return isSpanish ? 'AHORRA $n %' : 'SAVE $n%';
+  }
+
+  Widget _buildPlanCard({
+    required bool selected,
+    required VoidCallback onTap,
+    required String title,
+    required String price,
+    String? detail,
+    String? badge,
+  }) {
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            color: selected ? const Color(0xFF4338CA).withValues(alpha: 0.25) : null,
+            border: Border.all(
+              color: selected ? const Color(0xFF818CF8) : const Color(0xFF312E81),
+              width: selected ? 2 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                selected ? Icons.radio_button_checked : Icons.radio_button_off,
+                color: const Color(0xFF818CF8),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      children: [
+                        Text(
+                          title,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        if (badge != null)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              color: const Color(0xFF7C3AED),
+                            ),
+                            child: Text(
+                              badge,
+                              style: GoogleFonts.readexPro(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    Text(
+                      price,
+                      style: GoogleFonts.outfit(
+                        color: const Color(0xFF818CF8),
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    if (detail != null)
+                      Text(
+                        detail,
+                        style: GoogleFonts.readexPro(
+                          color: const Color(0xFF94A3B8),
+                          fontSize: 12,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

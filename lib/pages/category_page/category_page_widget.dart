@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '/backend/backend.dart';
+import '/components/continuous_play_button.dart';
 import '/components/tale_cover_card.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/services/subscription_service.dart';
@@ -105,6 +106,8 @@ class CategoryPageWidget extends StatelessWidget {
                                   ),
                                 ),
                               ),
+                              ContinuousPlayButton(
+                                  tales: tales, compact: true),
                             ],
                           ),
                         ),
