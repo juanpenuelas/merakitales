@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const sharp = require("sharp");
 
 /**
@@ -13,13 +14,29 @@ async function resizeToWidth({ buffer, width }) {
 }
 
 /**
+ * Make the light cover: 640px WebP, named by a hash of its content so a
+ * changed image gets a new URL.
+ * @param {{ buffer: Buffer }} opts
+ * @returns {Promise<{ buffer: Buffer, name: string }>}
+ */
+async function makeCover({ buffer }) {
+  const out = await sharp(buffer)
+    .resize({ width: 640, withoutEnlargement: true })
+    .webp({ quality: 80 })
+    .toBuffer();
+  const hash = crypto.createHash("sha1").update(out).digest("hex").slice(0, 8);
+  return { buffer: out, name: `image_640_${hash}.webp` };
+}
+
+/**
  * Upload a Buffer to Storage and make it publicly readable.
- * @param {{ bucket: import("firebase-admin/storage").Storage["bucket"], path: string, buffer: Buffer, contentType: string }} opts
+ * @param {{ bucket: import("firebase-admin/storage").Storage["bucket"], path: string, buffer: Buffer, contentType: string, cacheControl?: string }} opts
  * @returns {Promise<string>} public URL
  */
-async function uploadBuffer({ bucket, path, buffer, contentType }) {
+async function uploadBuffer({ bucket, path, buffer, contentType, cacheControl }) {
   const file = bucket.file(path);
-  await file.save(buffer, { metadata: { contentType } });
+  const metadata = cacheControl ? { contentType, cacheControl } : { contentType };
+  await file.save(buffer, { metadata });
   await file.makePublic();
   return `https://storage.googleapis.com/${bucket.name}/${path}`;
 }
@@ -74,4 +91,4 @@ async function fileExists({ bucket, path }) {
   return exists;
 }
 
-module.exports = { resizeToWidth, uploadBuffer, uploadBase64Image, moveFile, deletePrefix, downloadFile, fileExists };
+module.exports = { resizeToWidth, makeCover, uploadBuffer, uploadBase64Image, moveFile, deletePrefix, downloadFile, fileExists };

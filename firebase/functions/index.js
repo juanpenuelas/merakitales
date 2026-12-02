@@ -69,6 +69,8 @@ exports.publishScheduledTales = onSchedule(
     schedule: "every 15 minutes",
     region: "europe-west1",
     timeZone: "Europe/Madrid", 
+    memory: "512MiB",
+    timeoutSeconds: 300,
   },
   publishScheduledTalesHandler
 );

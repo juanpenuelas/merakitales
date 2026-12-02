@@ -62,6 +62,9 @@ jest.mock("../src/admin", () => {
 
 jest.mock("../src/storage", () => ({
   moveFile: jest.fn(async ({ toPath }) => `https://storage.googleapis.com/b/${toPath}`),
+  downloadFile: jest.fn(async () => Buffer.from("png")),
+  makeCover: jest.fn(async () => ({ buffer: Buffer.from("webp"), name: "image_640_abcd1234.webp" })),
+  uploadBuffer: jest.fn(async ({ path }) => `https://storage.googleapis.com/b/${path}`),
 }));
 
 describe("approveDraft", () => {
@@ -212,5 +215,58 @@ describe("approveDraft", () => {
     expect(talesSets[0].d.audio_url).toContain("tales/31/audio_es.mp3");
     const commonSets = admin.__sets.filter((s) => s.name === "tales_common_data").slice(-1);
     expect(commonSets[0].d.image_url_1024px).toBe("https://storage.googleapis.com/b/drafts/d1/image_1024.png");
+  });
+
+  test("publica la portada ligera", async () => {
+    const admin = require("../src/admin");
+    const { uploadBuffer, downloadFile } = require("../src/storage");
+    admin.__setDraft("pending", true);
+    uploadBuffer.mockClear();
+    downloadFile.mockClear();
+
+    await approveDraftHandler({ data: { draftId: "d1" }, auth: { uid: "admin" } });
+
+    expect(downloadFile).toHaveBeenCalledWith(expect.objectContaining({ path: "tales/31/image_1024.png" }));
+    const url = "https://storage.googleapis.com/b/tales/31/image_640_abcd1234.webp";
+    expect(uploadBuffer).toHaveBeenCalledWith(expect.objectContaining({
+      path: "tales/31/image_640_abcd1234.webp",
+      contentType: "image/webp",
+      cacheControl: "public, max-age=31536000, immutable",
+    }));
+    const talesSets = admin.__sets.filter((s) => s.name === "tales").slice(-2);
+    const commonSets = admin.__sets.filter((s) => s.name === "tales_common_data").slice(-1);
+    expect(talesSets[0].d.image_url_640px).toBe(url);
+    expect(talesSets[1].d.image_url_640px).toBe(url);
+    expect(commonSets[0].d.image_url_640px).toBe(url);
+  });
+
+  test("no intenta el WebP si la imagen 1024 no se movió a la carpeta del cuento", async () => {
+    const admin = require("../src/admin");
+    const { moveFile, downloadFile } = require("../src/storage");
+    admin.__setDraft("pending", true);
+    downloadFile.mockClear();
+    moveFile.mockRejectedValueOnce(new Error("No such object"));
+
+    await approveDraftHandler({ data: { draftId: "d1" }, auth: { uid: "admin" } });
+
+    expect(downloadFile).not.toHaveBeenCalled();
+    const commonSets = admin.__sets.filter((s) => s.name === "tales_common_data").slice(-1);
+    expect(commonSets[0].d.image_url_640px).toMatch(/tales\/31\/image_640\.png$/);
+  });
+
+  test("si no se puede crear el WebP, publica con el PNG", async () => {
+    const admin = require("../src/admin");
+    const { downloadFile } = require("../src/storage");
+    admin.__setDraft("pending", true);
+    downloadFile.mockRejectedValueOnce(new Error("boom"));
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+
+    const result = await approveDraftHandler({ data: { draftId: "d1" }, auth: { uid: "admin" } });
+
+    expect(result.taleId).toBe(31);
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+    const talesSets = admin.__sets.filter((s) => s.name === "tales").slice(-2);
+    expect(talesSets[0].d.image_url_640px).toMatch(/tales\/31\/image_640\.png$/);
   });
 });
