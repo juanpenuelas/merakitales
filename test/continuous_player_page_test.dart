@@ -18,6 +18,7 @@ class FakeController extends ValueNotifier<VideoPlayerValue>
   final bool falla;
   bool disposed = false;
   int plays = 0;
+  Duration? buscado;
 
   @override
   int get playerId => -1;
@@ -44,8 +45,10 @@ class FakeController extends ValueNotifier<VideoPlayerValue>
   Future<void> pause() async => value = value.copyWith(isPlaying: false);
 
   @override
-  Future<void> seekTo(Duration position) async =>
-      value = value.copyWith(position: position, isCompleted: false);
+  Future<void> seekTo(Duration position) async {
+    buscado = position;
+    value = value.copyWith(position: position, isCompleted: false);
+  }
 
   @override
   Future<void> dispose() async {
@@ -232,6 +235,60 @@ void main() {
     expect(find.text('¡Hasta la próxima!'), findsOneWidget);
     expect(creados, hasLength(1));
     expect(creados.single.disposed, isTrue);
+    await cerrar(tester);
+  });
+
+  for (final primero in [true, false]) {
+    testWidgets(
+        'anterior con el tiempo cumplido lleva al final (primero: $primero)',
+        (tester) async {
+      await abrir(tester, limit: const Duration(minutes: 30));
+      if (!primero) {
+        await tester.tap(find.byTooltip('Siguiente'));
+        await tester.pump();
+        await tester.pump();
+      }
+      final antes = creados.length;
+      reloj = reloj.add(const Duration(minutes: 31));
+      await tester.tap(find.byTooltip('Anterior'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('¡Hasta la próxima!'), findsOneWidget);
+      expect(creados, hasLength(antes));
+      expect(creados.last.buscado, isNull);
+      expect(creados.every((c) => c.disposed), isTrue);
+      await cerrar(tester);
+    });
+  }
+
+  testWidgets('reintentar con el tiempo cumplido lleva al final',
+      (tester) async {
+    final gate = Completer<void>();
+    final cola = [
+      FakeController(falla: true),
+      FakeController(falla: true),
+      FakeController(gate: gate),
+    ];
+    fabrica = () => cola.removeAt(0);
+    await abrir(tester, limit: const Duration(minutes: 30));
+    // El tercero suena cargando (no pone a cero los fallos) hasta el límite.
+    final c = creados.last;
+    c.value = c.value.copyWith(isBuffering: true);
+    gate.complete();
+    await tester.pump();
+    await tester.pump();
+    expect(c.value.isPlaying, isTrue);
+    reloj = reloj.add(const Duration(minutes: 31));
+    c.value = const VideoPlayerValue.erroneous('sin conexión');
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Reintentar'), findsOneWidget);
+
+    await tester.tap(find.text('Reintentar'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('¡Hasta la próxima!'), findsOneWidget);
+    expect(creados, hasLength(3));
     await cerrar(tester);
   });
 

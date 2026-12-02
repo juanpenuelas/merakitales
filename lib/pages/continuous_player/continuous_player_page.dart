@@ -186,14 +186,20 @@ class _ContinuousPlayerPageState extends State<ContinuousPlayerPage>
     if (mounted && c == _controller) _goNext();
   }
 
-  // Con el tiempo cumplido no empieza otro.
+  // Con el tiempo cumplido no empieza otro: pantalla final.
+  bool _endIfTimeUp() {
+    if (!_session.timeUp) return false;
+    _releaseCurrent();
+    _releaseNext();
+    setState(() {
+      _failed = false;
+      _ended = true;
+    });
+    return true;
+  }
+
   void _goNext() {
-    if (_session.timeUp) {
-      _releaseCurrent();
-      _releaseNext();
-      setState(() => _ended = true);
-      return;
-    }
+    if (_endIfTimeUp()) return;
     _queue.next();
     _load();
   }
@@ -269,6 +275,7 @@ class _ContinuousPlayerPageState extends State<ContinuousPlayerPage>
   }
 
   void _skipPrevious() {
+    if (_endIfTimeUp()) return;
     if (_queue.previous() == null) {
       final c = _controller;
       if (c != null && c.value.isInitialized) c.seekTo(Duration.zero);
@@ -279,6 +286,7 @@ class _ContinuousPlayerPageState extends State<ContinuousPlayerPage>
   }
 
   void _retry() {
+    if (_endIfTimeUp()) return;
     setState(() {
       _failed = false;
       _failures = 0;
