@@ -35,15 +35,75 @@ class _PaywallWidgetState extends State<PaywallWidget> {
     });
   }
 
-  Future<void> _handlePurchase(BuildContext context, PremiumProvider provider, Package package) async {
+  Future<void> _handlePurchase(BuildContext context, PremiumProvider provider, Package package) =>
+      _gated(context, () => _runPurchase(context, () => provider.purchasePackage(package)));
+
+  /// Pregunta para adultos y, si se acierta, [action]. Evita dobles toques.
+  Future<void> _gated(BuildContext context, Future<void> Function() action) async {
     if (_isProcessingGatedAction) return;
     _isProcessingGatedAction = true;
     try {
       final verified = await ParentalGate.verify(context);
-      if (!verified) return;
+      if (!verified || !context.mounted) return;
+      await action();
+    } finally {
+      _isProcessingGatedAction = false;
+    }
+  }
 
-      if (!context.mounted) return;
-      
+  /// iPhone: la ventana de Apple para canjear códigos. Android: la app pide el
+  /// código y, si vale, compra la oferta oculta de Google que le corresponde.
+  Future<void> _handleCode(BuildContext context, PremiumProvider provider) =>
+      _gated(context, () async {
+        if (defaultTargetPlatform == TargetPlatform.iOS) {
+          await provider.presentCodeRedemptionSheet();
+          return;
+        }
+        final isSpanish = Localizations.localeOf(context).languageCode == 'es';
+        final typed = await _askCode(context, isSpanish);
+        if (typed == null || typed.trim().isEmpty || !context.mounted) return;
+        final option = await provider.optionForInviteCode(typed);
+        if (!context.mounted) return;
+        if (option == null) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(
+              isSpanish ? 'Este código no es válido.' : 'This code is not valid.',
+              style: GoogleFonts.readexPro(),
+            ),
+            backgroundColor: Colors.orange,
+          ));
+          return;
+        }
+        await _runPurchase(context, () => provider.purchaseOption(option));
+      });
+
+  Future<String?> _askCode(BuildContext context, bool isSpanish) {
+    final controller = TextEditingController();
+    return showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(isSpanish ? 'Código de invitación' : 'Invitation code'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.characters,
+          decoration: InputDecoration(hintText: isSpanish ? 'Escribe tu código' : 'Enter your code'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(isSpanish ? 'Cancelar' : 'Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(controller.text),
+            child: Text(isSpanish ? 'Usar código' : 'Use code'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _runPurchase(BuildContext context, Future<bool> Function() buy) async {
       // Show a loading overlay
       showDialog(
         context: context,
@@ -58,7 +118,7 @@ class _PaywallWidgetState extends State<PaywallWidget> {
         ),
       );
 
-      final success = await provider.purchasePackage(package);
+      final success = await buy();
       
       if (!context.mounted) return;
       Navigator.of(context).pop(); // Dismiss loading overlay
@@ -88,9 +148,6 @@ class _PaywallWidgetState extends State<PaywallWidget> {
           ),
         );
       }
-    } finally {
-      _isProcessingGatedAction = false;
-    }
   }
 
   Future<void> _handleRestore(BuildContext context, PremiumProvider provider) async {
@@ -481,6 +538,18 @@ class _PaywallWidgetState extends State<PaywallWidget> {
 
     final isPreviewOnly = kIsWeb || selectedPackage == null;
     final isAnnual = selectedPackage != null && selectedPackage == annualPackage;
+    final trialDays = selectedPackage == null ? null : provider.trialDaysFor(selectedPackage);
+    final planPrice = selectedPackage == null
+        ? ''
+        : isSpanish
+            ? '${selectedPackage.storeProduct.priceString} / ${isAnnual ? 'año' : 'mes'}'
+            : '${selectedPackage.storeProduct.priceString} / ${isAnnual ? 'year' : 'month'}';
+    // Guideline 3.1.2: si hay prueba, decir cuánto dura y qué se cobra después.
+    final trialLegal = trialDays == null
+        ? ''
+        : isSpanish
+            ? 'Incluye una prueba gratuita de $trialDays días: si no la cancelas antes de que termine, se cobrará $planPrice. '
+            : 'Includes a $trialDays-day free trial: unless you cancel before it ends, you will be charged $planPrice. ';
 
     return Container(
       padding: const EdgeInsets.all(24),
@@ -588,6 +657,22 @@ class _PaywallWidgetState extends State<PaywallWidget> {
               ),
             ),
 
+          if (trialDays != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                isSpanish
+                    ? '$trialDays días gratis, después $planPrice'
+                    : '$trialDays days free, then $planPrice',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.readexPro(
+                  color: const Color(0xFF34D399),
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+
           // Purchase Button
           InkWell(
             onTap: isPreviewOnly
@@ -619,7 +704,19 @@ class _PaywallWidgetState extends State<PaywallWidget> {
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
+
+          TextButton(
+            onPressed: isPreviewOnly ? null : () => _handleCode(context, provider),
+            child: Text(
+              isSpanish ? '¿Tienes un código?' : 'Have a code?',
+              style: GoogleFonts.readexPro(
+                color: isPreviewOnly ? Colors.white38 : Colors.white,
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+              ),
+            ),
+          ),
 
           // Restore Purchases Button
           TextButton(
@@ -640,13 +737,14 @@ class _PaywallWidgetState extends State<PaywallWidget> {
           // que estar en el propio flujo de compra, no solo en la ficha.
           const Divider(height: 32, color: Color(0xFF312E81)),
           Text(
-            isAnnual
+            trialLegal +
+            (isAnnual
                 ? (isSpanish
                     ? 'Suscripción anual de renovación automática. El pago se carga a tu cuenta de $store al confirmar la compra y se renueva cada año al mismo precio salvo que la canceles al menos 24 horas antes de que termine el periodo en curso. Puedes gestionarla o cancelarla en los ajustes de tu cuenta.'
                     : 'Auto-renewing yearly subscription. Payment is charged to your $store account at confirmation of purchase and renews every year at the same price unless you cancel at least 24 hours before the end of the current period. You can manage or cancel it in your account settings.')
                 : isSpanish
                 ? 'Suscripción mensual de renovación automática. El pago se carga a tu cuenta de $store al confirmar la compra y se renueva cada mes al mismo precio salvo que la canceles al menos 24 horas antes de que termine el periodo en curso. Puedes gestionarla o cancelarla en los ajustes de tu cuenta.'
-                : 'Auto-renewing monthly subscription. Payment is charged to your $store account at confirmation of purchase and renews every month at the same price unless you cancel at least 24 hours before the end of the current period. You can manage or cancel it in your account settings.',
+                : 'Auto-renewing monthly subscription. Payment is charged to your $store account at confirmation of purchase and renews every month at the same price unless you cancel at least 24 hours before the end of the current period. You can manage or cancel it in your account settings.'),
             textAlign: TextAlign.center,
             style: GoogleFonts.readexPro(
               color: const Color(0xFF94A3B8),

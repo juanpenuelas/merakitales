@@ -8,6 +8,15 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 
 class MockPremiumProvider extends ChangeNotifier implements PremiumProvider {
   @override
+  int? trialDaysFor(Package package) => null;
+  @override
+  Future<void> presentCodeRedemptionSheet() async {}
+  @override
+  Future<SubscriptionOption?> optionForInviteCode(String typed) async => null;
+  @override
+  Future<bool> purchaseOption(SubscriptionOption option) async => false;
+
+  @override
   bool isPremium = false;
 
   @override

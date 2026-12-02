@@ -6,6 +6,15 @@ import 'package:merakitales/services/subscription_service.dart';
 import 'package:merakitales/services/revenuecat_config.dart';
 
 class MockPurchasesWrapper implements PurchasesWrapper {
+  @override
+  Future<CustomerInfo> purchaseOption(SubscriptionOption option) => throw UnimplementedError();
+  @override
+  Future<void> presentCodeRedemptionSheet() async {}
+  @override
+  Future<Map<String, IntroEligibility>> checkTrialEligibility(List<String> ids) async => {};
+  @override
+  Future<Map<String, dynamic>?> inviteCodeConfig() async => null;
+
   final CustomerInfo initialCustomerInfo;
   final List<void Function(CustomerInfo)> listeners = [];
   String? configuredApiKey;

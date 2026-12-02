@@ -14,6 +14,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
 
 class MockPremiumProvider extends ChangeNotifier implements PremiumProvider {
+  @override
+  int? trialDaysFor(Package package) => null;
+  @override
+  Future<void> presentCodeRedemptionSheet() async {}
+  @override
+  Future<SubscriptionOption?> optionForInviteCode(String typed) async => null;
+  @override
+  Future<bool> purchaseOption(SubscriptionOption option) async => false;
+
   MockPremiumProvider(this.isPremium);
   @override
   bool isPremium;

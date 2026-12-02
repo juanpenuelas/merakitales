@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -11,6 +12,11 @@ class MockPremiumProvider extends ChangeNotifier implements PremiumProvider {
   MockPremiumProvider(this._offerings);
   final Offerings _offerings;
   Package? purchased;
+  SubscriptionOption? purchasedOption;
+  bool sheetShown = false;
+  String? typedCode;
+  SubscriptionOption? codeOption;
+  Map<Package, int> trialDays = {};
 
   @override
   bool isPremium = false;
@@ -32,6 +38,22 @@ class MockPremiumProvider extends ChangeNotifier implements PremiumProvider {
 
   @override
   Future<bool> restorePurchases() async => false;
+  @override
+  int? trialDaysFor(Package package) => trialDays[package];
+  @override
+  Future<void> presentCodeRedemptionSheet() async => sheetShown = true;
+  @override
+  Future<SubscriptionOption?> optionForInviteCode(String typed) async {
+    typedCode = typed;
+    return codeOption;
+  }
+
+  @override
+  Future<bool> purchaseOption(SubscriptionOption option) async {
+    purchasedOption = option;
+    return false;
+  }
+
   @override
   Future<void> updatePremiumStatus(bool isPremiumStatus) async {}
 }
@@ -62,12 +84,15 @@ Offerings _offerings({Package? monthly, Package? annual}) => Offerings({}, curre
     ));
 
 Future<MockPremiumProvider> _pump(WidgetTester tester,
-    {Package? monthly, Package? annual}) async {
+        {Package? monthly, Package? annual}) =>
+    _pumpWith(tester,
+        MockPremiumProvider(_offerings(monthly: monthly, annual: annual)));
+
+Future<MockPremiumProvider> _pumpWith(
+    WidgetTester tester, MockPremiumProvider provider) async {
   tester.view.physicalSize = const Size(800, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final provider =
-      MockPremiumProvider(_offerings(monthly: monthly, annual: annual));
   await tester.pumpWidget(ChangeNotifierProvider<PremiumProvider>.value(
     value: provider,
     child: const MaterialApp(
@@ -85,8 +110,10 @@ Future<MockPremiumProvider> _pump(WidgetTester tester,
   return provider;
 }
 
-Future<void> _buy(WidgetTester tester) async {
-  await tester.tap(find.text('Obtener Premium'));
+Future<void> _buy(WidgetTester tester) => _gate(tester, 'Obtener Premium');
+
+Future<void> _gate(WidgetTester tester, String boton) async {
+  await tester.tap(find.text(boton));
   await tester.pumpAndSettle();
   final q = tester.widget<Text>(find.byWidgetPredicate(
       (w) => w is Text && RegExp(r'\d+\s*x\s*\d+').hasMatch(w.data ?? '')));
@@ -148,5 +175,58 @@ void main() {
     await _pump(tester, annual: _annual);
     expect(find.text('Anual'), findsOneWidget);
     expect(find.textContaining('AHORRA'), findsNothing);
+  });
+
+  testWidgets('prueba gratis: se anuncia y el texto legal la explica', (tester) async {
+    final p = MockPremiumProvider(_offerings(monthly: _monthly, annual: _annual));
+    p.trialDays[_annual] = 7;
+    await _pumpWith(tester, p);
+    expect(find.text('7 días gratis, después 29,99 € / año'), findsOneWidget);
+    expect(find.textContaining('prueba gratuita de 7 días'), findsOneWidget);
+    await tester.tap(find.text('Mensual'));
+    await tester.pump();
+    expect(find.textContaining('días gratis'), findsNothing);
+  });
+
+  group('¿Tienes un código?', () {
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    testWidgets('en iPhone abre la ventana de Apple tras la pregunta para adultos', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      final p = await _pump(tester, monthly: _monthly, annual: _annual);
+      await _gate(tester, '¿Tienes un código?');
+      expect(p.sheetShown, isTrue);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('en Android un código válido compra su oferta', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      final p = await _pump(tester, monthly: _monthly, annual: _annual);
+      p.codeOption = const SubscriptionOption('mensual-base:codigo-un-mes-gratis', 'x', 'x',
+          [], [], false, null, false, null, null, null, null, null);
+      await _gate(tester, '¿Tienes un código?');
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'abuela');
+      await tester.tap(find.text('Usar código'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(p.typedCode, 'abuela');
+      expect(p.purchasedOption, p.codeOption);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('en Android un código que no existe avisa', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      final p = await _pump(tester, monthly: _monthly, annual: _annual);
+      await _gate(tester, '¿Tienes un código?');
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'NOEXISTE');
+      await tester.tap(find.text('Usar código'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(p.purchasedOption, isNull);
+      expect(find.text('Este código no es válido.'), findsOneWidget);
+      debugDefaultTargetPlatformOverride = null;
+    });
   });
 }
