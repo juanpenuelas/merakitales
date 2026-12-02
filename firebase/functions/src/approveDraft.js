@@ -1,5 +1,5 @@
 const { db, bucket, requireAuth } = require("./admin");
-const { moveFile } = require("./storage");
+const { moveFile, downloadFile, makeCover, uploadBuffer } = require("./storage");
 const { computeStep } = require("./draftStep");
 const { getMessaging } = require("firebase-admin/messaging");
 
@@ -41,9 +41,25 @@ async function publishDraft(draftId, decidedByUid) {
     }
   };
   const imageUrl = await moveOrKeep("image_1024.png", d.image_url);
-  const imageUrl640 = await moveOrKeep("image_640.png", d.image_url_640px);
+  let imageUrl640 = await moveOrKeep("image_640.png", d.image_url_640px);
   const audioUrlEs = await moveOrKeep("audio_es.mp3", d.audio_url_es);
   const audioUrlEn = await moveOrKeep("audio_en.mp3", d.audio_url_en);
+
+  // Light WebP cover; the PNGs stay (retracting a tale depends on them).
+  // Never fail the publication because of it: fall back to the PNG URL.
+  try {
+    const png = await downloadFile({ bucket, path: `${toPrefix}/image_1024.png` });
+    const cover = await makeCover({ buffer: png });
+    imageUrl640 = await uploadBuffer({
+      bucket,
+      path: `${toPrefix}/${cover.name}`,
+      buffer: cover.buffer,
+      contentType: "image/webp",
+      cacheControl: "public, max-age=31536000, immutable",
+    });
+  } catch (e) {
+    console.warn(`Light cover failed for tale ${taleId}, keeping the PNG:`, e);
+  }
 
   const now = new Date();
   const commonRef = db.collection("tales_common_data").doc();
