@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -40,12 +41,18 @@ class TaleCoverCard extends StatelessWidget {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(10.0),
-                  child: Image.network(
-                    tale.imageUrl640px,
+                  child: CachedNetworkImage(
+                    imageUrl: tale.imageUrl640px,
                     width: size,
                     height: size,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
+                    fadeInDuration: const Duration(milliseconds: 150),
+                    placeholder: (_, __) => Container(
+                      width: size,
+                      height: size,
+                      color: FlutterFlowTheme.of(context).alternate,
+                    ),
+                    errorWidget: (_, __, ___) => Container(
                       width: size,
                       height: size,
                       color: FlutterFlowTheme.of(context).alternate,

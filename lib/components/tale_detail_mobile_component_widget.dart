@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import '/backend/backend.dart';
 import '/components/tale_media.dart';
 import '/components/tale_video_player.dart';
@@ -373,8 +374,10 @@ class _TaleDetailMobileComponentWidgetState
                               PageTransition(
                                 type: PageTransitionType.fade,
                                 child: FlutterFlowExpandedImageView(
-                                  image: Image.network(
-                                    widget.taleDetailParameter!.imageUrl640px,
+                                  image: CachedNetworkImage(
+ imageUrl: widget.taleDetailParameter!.imageUrl640px,
+ fadeInDuration: const Duration(milliseconds: 150),
+ placeholder: (_, __) => ColoredBox(color: FlutterFlowTheme.of(context).alternate),
                                     fit: BoxFit.contain,
                                   ),
                                   allowRotation: false,
@@ -390,8 +393,10 @@ class _TaleDetailMobileComponentWidgetState
                             transitionOnUserGestures: true,
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(8.0),
-                              child: Image.network(
-                                widget.taleDetailParameter!.imageUrl640px,
+                              child: CachedNetworkImage(
+ imageUrl: widget.taleDetailParameter!.imageUrl640px,
+ fadeInDuration: const Duration(milliseconds: 150),
+ placeholder: (_, __) => ColoredBox(color: FlutterFlowTheme.of(context).alternate),
                                 width: double.infinity,
                                 fit: BoxFit.cover,
                               ),

@@ -1,5 +1,9 @@
+import 'dart:io';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:merakitales/backend/backend.dart';
 import 'package:merakitales/components/tale_cover_card.dart';
@@ -66,5 +70,28 @@ void main() {
       onTap: () {},
     )));
     expect(find.text('NEW'), findsNothing);
+  });
+
+  testWidgets('la portada usa la caché', (tester) async {
+    // path_provider no existe en las pruebas: se simula aquí.
+    final dir = Directory.systemTemp.createTempSync('portadas');
+    const channel = MethodChannel('plugins.flutter.io/path_provider');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (_) async => dir.path);
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+      dir.deleteSync(recursive: true);
+    });
+    final tale = await makeTale();
+    await tester.pumpWidget(wrap(TaleCoverCard(
+      tale: tale,
+      locked: false,
+      size: 120,
+      onTap: () {},
+    )));
+    expect(find.byType(CachedNetworkImage), findsOneWidget);
+    final image = tester.widget<Image>(find.byType(Image));
+    expect(image.image, isA<CachedNetworkImageProvider>());
   });
 }
