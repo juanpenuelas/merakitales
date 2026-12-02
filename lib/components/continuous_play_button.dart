@@ -83,11 +83,14 @@ class ContinuousPlayButton extends StatelessWidget {
               const Icon(Icons.play_circle_fill,
                   color: Colors.white, size: 16.0),
               const SizedBox(width: 6.0),
-              Text(isSpanish ? 'Ver seguidos' : 'Play all',
-                  style: GoogleFonts.plusJakartaSans(
-                      color: Colors.white,
-                      fontSize: 12.0,
-                      fontWeight: FontWeight.w700)),
+              Flexible(
+                child: Text(isSpanish ? 'Ver seguidos' : 'Play all',
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.plusJakartaSans(
+                        color: Colors.white,
+                        fontSize: 12.0,
+                        fontWeight: FontWeight.w700)),
+              ),
               if (!isPremium) ...[
                 const SizedBox(width: 4.0),
                 const Text('👑', style: TextStyle(fontSize: 12.0)),

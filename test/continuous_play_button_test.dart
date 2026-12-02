@@ -76,7 +76,7 @@ void main() {
   }
 
   Future<void> monta(WidgetTester tester, List<TalesRecord> tales,
-      {bool premium = true}) {
+      {bool premium = true, double? ancho, double escala = 1}) {
     return tester.pumpWidget(ChangeNotifierProvider<PremiumProvider>.value(
       value: MockPremiumProvider(premium),
       child: MaterialApp(
@@ -84,11 +84,22 @@ void main() {
         supportedLocales: const [Locale('en'), Locale('es')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         theme: ThemeData(useMaterial3: false),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(escala)),
+          child: child!,
+        ),
         home: Scaffold(
-          body: ContinuousPlayButton(
-            tales: tales,
-            compact: true,
-            createController: (_) => FakeController(),
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: ancho,
+              child: ContinuousPlayButton(
+                tales: tales,
+                compact: true,
+                createController: (_) => FakeController(),
+              ),
+            ),
           ),
         ),
       ),
@@ -103,6 +114,14 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await monta(tester, cuentos([true, false, false]));
     expect(find.text('Ver seguidos'), findsNothing);
+  });
+
+  testWidgets('compacto con texto grande y poco ancho no se desborda',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await monta(tester, cuentos([true, true]),
+        premium: false, ancho: 90, escala: 3);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('no Premium va a la suscripción', (tester) async {

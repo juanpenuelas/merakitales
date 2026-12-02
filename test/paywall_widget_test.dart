@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:merakitales/pages/paywall_widget.dart';
@@ -104,6 +105,17 @@ void main() {
     expect(find.text('Solo 2,50 € al mes'), findsOneWidget);
     expect(find.text('AHORRA 37 %'), findsOneWidget);
     expect(find.textContaining('se renueva cada año'), findsOneWidget);
+  });
+
+  testWidgets('el plan elegido se anuncia como seleccionado', (tester) async {
+    final h = tester.ensureSemantics();
+    await _pump(tester, monthly: _monthly, annual: _annual);
+    bool elegido(String t) => tester
+        .getSemantics(find.text(t))
+        .hasFlag(SemanticsFlag.isSelected);
+    expect(elegido('29,99 € / año'), isTrue);
+    expect(elegido('3,99 € / mes'), isFalse);
+    h.dispose();
   });
 
   testWidgets('al elegir mensual cambia el texto legal', (tester) async {
