@@ -375,9 +375,9 @@ class _TaleDetailMobileComponentWidgetState
                                 type: PageTransitionType.fade,
                                 child: FlutterFlowExpandedImageView(
                                   image: CachedNetworkImage(
- imageUrl: widget.taleDetailParameter!.imageUrl640px,
- fadeInDuration: const Duration(milliseconds: 150),
- placeholder: (_, __) => ColoredBox(color: FlutterFlowTheme.of(context).alternate),
+                                    imageUrl: widget.taleDetailParameter!.imageUrl640px,
+                                    fadeInDuration: const Duration(milliseconds: 150),
+                                    placeholder: (_, __) => ColoredBox(color: FlutterFlowTheme.of(context).alternate),
                                     fit: BoxFit.contain,
                                   ),
                                   allowRotation: false,
@@ -394,9 +394,9 @@ class _TaleDetailMobileComponentWidgetState
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(8.0),
                               child: CachedNetworkImage(
- imageUrl: widget.taleDetailParameter!.imageUrl640px,
- fadeInDuration: const Duration(milliseconds: 150),
- placeholder: (_, __) => ColoredBox(color: FlutterFlowTheme.of(context).alternate),
+                                imageUrl: widget.taleDetailParameter!.imageUrl640px,
+                                fadeInDuration: const Duration(milliseconds: 150),
+                                placeholder: (_, __) => ColoredBox(color: FlutterFlowTheme.of(context).alternate),
                                 width: double.infinity,
                                 fit: BoxFit.cover,
                               ),

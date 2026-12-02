@@ -219,12 +219,14 @@ describe("approveDraft", () => {
 
   test("publica la portada ligera", async () => {
     const admin = require("../src/admin");
-    const { uploadBuffer } = require("../src/storage");
+    const { uploadBuffer, downloadFile } = require("../src/storage");
     admin.__setDraft("pending", true);
     uploadBuffer.mockClear();
+    downloadFile.mockClear();
 
     await approveDraftHandler({ data: { draftId: "d1" }, auth: { uid: "admin" } });
 
+    expect(downloadFile).toHaveBeenCalledWith(expect.objectContaining({ path: "tales/31/image_1024.png" }));
     const url = "https://storage.googleapis.com/b/tales/31/image_640_abcd1234.webp";
     expect(uploadBuffer).toHaveBeenCalledWith(expect.objectContaining({
       path: "tales/31/image_640_abcd1234.webp",
@@ -236,6 +238,20 @@ describe("approveDraft", () => {
     expect(talesSets[0].d.image_url_640px).toBe(url);
     expect(talesSets[1].d.image_url_640px).toBe(url);
     expect(commonSets[0].d.image_url_640px).toBe(url);
+  });
+
+  test("no intenta el WebP si la imagen 1024 no se movió a la carpeta del cuento", async () => {
+    const admin = require("../src/admin");
+    const { moveFile, downloadFile } = require("../src/storage");
+    admin.__setDraft("pending", true);
+    downloadFile.mockClear();
+    moveFile.mockRejectedValueOnce(new Error("No such object"));
+
+    await approveDraftHandler({ data: { draftId: "d1" }, auth: { uid: "admin" } });
+
+    expect(downloadFile).not.toHaveBeenCalled();
+    const commonSets = admin.__sets.filter((s) => s.name === "tales_common_data").slice(-1);
+    expect(commonSets[0].d.image_url_640px).toMatch(/tales\/31\/image_640\.png$/);
   });
 
   test("si no se puede crear el WebP, publica con el PNG", async () => {

@@ -47,7 +47,8 @@ async function publishDraft(draftId, decidedByUid) {
 
   // Light WebP cover; the PNGs stay (retracting a tale depends on them).
   // Never fail the publication because of it: fall back to the PNG URL.
-  try {
+  // Only when the 1024 PNG really lives in this tale's folder now.
+  if (imageUrl.endsWith(`${toPrefix}/image_1024.png`)) try {
     const png = await downloadFile({ bucket, path: `${toPrefix}/image_1024.png` });
     const cover = await makeCover({ buffer: png });
     imageUrl640 = await uploadBuffer({
