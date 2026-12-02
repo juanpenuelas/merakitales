@@ -19,15 +19,15 @@
 - Pruebas de Functions: 77 pasan y 5 fallaban antes del cambio. Cualquier fallo nuevo es un error.
 
 ## Puntos que hay que vigilar
-1. Un borrador sin `image_1024.png` en su carpeta se publica con el PNG anterior, sin dar error (tarea 2).
-2. Si una portada no carga, se muestra el icono de libro, como ahora (tarea 3).
-3. Si se reutiliza un ID de cuento, la nueva portada debe tener otro nombre. Lo garantiza el hash (tarea 1).
-4. Si el programa de las 37 se interrumpe, al repetirlo no se duplica nada y se saltan las ya convertidas (tarea 4).
-5. Si el original es más grande, por ejemplo de 2048 px, debe salir con 640 px de ancho (tarea 1).
+1. Un borrador sin `image_1024.png` en su carpeta se publica con el PNG anterior, sin dar error (Task 2).
+2. Si una portada no carga, se muestra el icono de libro, como ahora (Task 3).
+3. Si se reutiliza un ID de cuento, la nueva portada debe tener otro nombre. Lo garantiza el hash (Task 1).
+4. Si el programa de las 37 se interrumpe, al repetirlo no se duplica nada y se saltan las ya convertidas (Task 4).
+5. Si el original es más grande, por ejemplo de 2048 px, debe salir con 640 px de ancho (Task 1).
 
 ---
 
-### Tarea 1: crear la portada ligera
+### Task 1: crear la portada ligera
 
 **Archivos:** modificar `firebase/functions/src/storage.js` y probar en `firebase/functions/__tests__/storage.test.js`.
 
@@ -44,12 +44,12 @@
 - [ ] **Paso 4:** ejecutar `npx jest`. Esperado: 80 pasan y fallan solo las 5 anteriores.
 - [ ] **Paso 5:** hacer commit con `feat(functions): portada ligera en WebP`.
 
-### Tarea 2: publicar con portada ligera
+### Task 2: publicar con portada ligera
 
 **Archivos:** modificar `firebase/functions/src/approveDraft.js` (`publishDraft`) y `firebase/functions/index.js` (`publishScheduledTales`, `memory: "512MiB"`). Probar en `firebase/functions/__tests__/approveDraft.test.js`.
 
 **Interfaces:**
-- Usa `makeCover` y `uploadBuffer` de la tarea 1, y `downloadFile` de `storage.js`.
+- Usa `makeCover` y `uploadBuffer` de la Task 1, y `downloadFile` de `storage.js`.
 - Comportamiento: se sigue moviendo `image_640.png` como ahora, para que retirar un cuento funcione igual. Después, si `image_1024.png` está en `tales/<id>/`, se crea el WebP y se usa su URL en `image_url_640px` de la ficha común y de los dos cuentos. Si algo falla, se registra con `console.warn` y se usa el PNG.
 
 - [ ] **Paso 1: escribir las pruebas que deben fallar**
@@ -61,7 +61,7 @@
 - [ ] **Paso 4:** ejecutar `npx jest`. Esperado: 82 pasan y fallan solo las 5 anteriores.
 - [ ] **Paso 5:** hacer commit con `feat(functions): publicar con portada ligera`.
 
-### Tarea 3: guardar las portadas en el móvil
+### Task 3: guardar las portadas en el móvil
 
 **Archivos:** modificar `lib/components/tale_cover_card.dart`, `lib/components/tale_detail_mobile_component_widget.dart` y `lib/components/tale_detail_tablet_component_widget.dart`. Probar en `test/tale_cover_card_test.dart`.
 
@@ -75,11 +75,11 @@
 - [ ] **Paso 4:** ejecutar `grep -c "Image.network" <los tres archivos>`. Esperado: `0` en los tres. Después ejecutar `flutter test`. Esperado: pasan 115, las 114 anteriores y la nueva.
 - [ ] **Paso 5:** hacer commit con `feat(app): portadas guardadas en el móvil`.
 
-### Tarea 4: convertir las 37 portadas actuales (sin aplicar)
+### Task 4: convertir las 37 portadas actuales (sin aplicar)
 
 **Archivo:** crear `video-lab/portadas/portadas_ligeras.js`. Git no lo guarda y se ejecuta desde `firebase/functions`.
 
-**Interfaces:** `node ../../video-lab/portadas/portadas_ligeras.js [--aplicar]`. Usa `makeCover` y `uploadBuffer` de la tarea 1.
+**Interfaces:** `node ../../video-lab/portadas/portadas_ligeras.js [--aplicar]`. Usa `makeCover` y `uploadBuffer` de la Task 1.
 
 - **Sin `--aplicar`:** lee las 37 `tales_common_data` y descarga su `image_url_640px`. Crea el WebP y guarda en `video-lab/portadas/muestras/` el PNG y el WebP de 5 portadas, para enseñárselas a Juan. Muestra el total de MB antes y después. Salta las que ya terminan en `.webp`. No escribe nada en Firebase.
 - **Con `--aplicar`:** solo con el sí de Juan. Primero guarda una copia con los 111 enlaces y `updateTime` en `video-lab/portadas/copia-<fecha>.json`. Después sube los WebP y actualiza la ficha común y los dos cuentos de cada `tale_id` en un batch, comprobando `lastUpdateTime`. Al final, vuelve a leer los datos y comprueba que cada enlace responde 200 con `image/webp`.
@@ -87,7 +87,7 @@
 - [ ] **Paso 1:** ejecutar el programa sin `--aplicar`. Esperado: 37 portadas, unos 35,7 MiB antes y unos 1,5 MiB después, y las muestras guardadas.
 - [ ] **Paso 2:** comparar las muestras y enviárselas a Juan. Si no le convencen, usar JPEG con calidad 82.
 
-### Tarea 5: comprobación final
+### Task 5: comprobación final
 - [ ] Ejecutar `flutter test`, `npx jest` y `flutter analyze` en los archivos modificados. Esperado: sin fallos ni avisos nuevos.
 - [ ] En el simulador de iOS, cargar el menú, cerrar la app del todo, cortar la conexión del Mac y volver a abrirla. Las portadas ya vistas deben aparecer.
 - [ ] Revisión independiente de la rama completa y merge en `main`.
