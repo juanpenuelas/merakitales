@@ -106,10 +106,11 @@ class _ContinuousPlayerPageState extends State<ContinuousPlayerPage>
     if (state == AppLifecycleState.hidden ||
         state == AppLifecycleState.paused) {
       _pause();
-      // En segundo plano no se descarga nada: se libera lo que aún carga.
+      // En segundo plano no se descarga nada (ExoPlayer sigue cargando
+      // aunque esté en pausa): se libera todo y ▶ recarga desde aquí.
       _releaseNext();
       final c = _controller;
-      if (c != null && (!c.value.isInitialized || c.value.isBuffering)) {
+      if (c != null) {
         _resumeAt = c.value.position;
         setState(_releaseCurrent);
       }
@@ -119,6 +120,7 @@ class _ContinuousPlayerPageState extends State<ContinuousPlayerPage>
   /// Carga y reproduce `_queue.current`; usa el preparado si es el suyo.
   Future<void> _load({Duration from = Duration.zero}) async {
     final tale = _queue.current;
+    _resumeAt = Duration.zero; // `from` ya lo trae; no se arrastra
     _releaseCurrent();
     var c = _next;
     var init = _nextInit;
@@ -279,6 +281,11 @@ class _ContinuousPlayerPageState extends State<ContinuousPlayerPage>
     if (_queue.previous() == null) {
       final c = _controller;
       if (c != null && c.value.isInitialized) c.seekTo(Duration.zero);
+      if (c == null) {
+        // Liberado en segundo plano: el actual, desde el principio.
+        setState(() => _playWhenReady = true);
+        _load();
+      }
       return;
     }
     setState(() => _playWhenReady = true);

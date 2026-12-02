@@ -331,14 +331,17 @@ void main() {
     await tester.pump();
     expect(c.value.isPlaying, isFalse);
 
+    // Se liberó en segundo plano: ▶ carga de nuevo el mismo cuento.
     await tester.tap(find.byTooltip('Reproducir'));
     await tester.pump();
-    expect(c.value.isPlaying, isTrue);
-    await completar(tester, c);
+    await tester.pump();
+    expect(creados, hasLength(2));
+    expect(creados[1].value.isPlaying, isTrue);
+    await completar(tester, creados[1]);
     // Esos 31 min no cuentan: empieza el siguiente.
     expect(find.text('¡Hasta la próxima!'), findsNothing);
-    expect(creados, hasLength(2));
-    expect(creados[1].plays, 1);
+    expect(creados, hasLength(3));
+    expect(creados[2].plays, 1);
     await cerrar(tester);
   });
 
@@ -372,6 +375,77 @@ void main() {
     await tester.pump();
     expect(creados, hasLength(2));
     expect(urls[1], urls[0]); // el mismo cuento
+    expect(creados[1].plays, 1);
+    await cerrar(tester);
+  });
+
+  Future<void> aSegundoPlano(WidgetTester tester) async {
+    for (final s in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+  }
+
+  Future<void> aPrimerPlano(WidgetTester tester) async {
+    for (final s in [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await tester.pump();
+  }
+
+  testWidgets('en segundo plano libera el cargado y el preparado',
+      (tester) async {
+    await abrir(tester);
+    hasta30s(creados.single); // prepara el siguiente
+    await tester.pump();
+    expect(creados, hasLength(2));
+    await aSegundoPlano(tester);
+    expect(creados.every((c) => c.disposed), isTrue);
+    await tester.pump(const Duration(seconds: 30));
+    expect(creados, hasLength(2)); // nada nuevo
+    await aPrimerPlano(tester);
+    expect(creados, hasLength(2));
+    expect(find.byTooltip('Reproducir'), findsOneWidget);
+    await cerrar(tester);
+  });
+
+  testWidgets('▶ tras segundo plano recarga el mismo cuento donde iba',
+      (tester) async {
+    await abrir(tester);
+    creados.single.value =
+        creados.single.value.copyWith(position: const Duration(seconds: 42));
+    await aSegundoPlano(tester);
+    await aPrimerPlano(tester);
+    await tester.tap(find.byTooltip('Reproducir'));
+    await tester.pump();
+    await tester.pump();
+    expect(creados, hasLength(2));
+    expect(urls[1], urls[0]);
+    expect(creados[1].buscado, const Duration(seconds: 42));
+    expect(creados[1].plays, 1);
+    await cerrar(tester);
+  });
+
+  testWidgets('Anterior tras segundo plano, en el primero, carga desde cero',
+      (tester) async {
+    await abrir(tester);
+    creados.single.value =
+        creados.single.value.copyWith(position: const Duration(seconds: 42));
+    await aSegundoPlano(tester);
+    await aPrimerPlano(tester);
+    await tester.tap(find.byTooltip('Anterior'));
+    await tester.pump();
+    await tester.pump();
+    expect(creados, hasLength(2));
+    expect(urls[1], urls[0]);
+    expect(creados[1].buscado, isNull);
     expect(creados[1].plays, 1);
     await cerrar(tester);
   });
