@@ -31,9 +31,12 @@ class PlayQueue<T> {
 
   T next() {
     final n = upcoming;
-    if (_index == _history.length - 1) _history.add(n);
-    _hasPeek = false;
-    _peek = null;
+    if (_index == _history.length - 1) {
+      // Solo aquí se consume el sorteo guardado.
+      _history.add(n);
+      _hasPeek = false;
+      _peek = null;
+    }
     _index++;
     return n;
   }

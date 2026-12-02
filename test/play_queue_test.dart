@@ -59,4 +59,16 @@ void main() {
     expect(q.current, first);
     expect(q.previous(), isNull);
   });
+
+  test('upcoming guardado sobrevive a previous y next', () {
+    final q = PlayQueue([1, 2, 3, 4], random: Random(1));
+    final vistos = [q.current, q.next()];
+    final up = q.upcoming;
+    q.previous();
+    expect(q.next(), vistos[1]);
+    expect(q.next(), up);
+    vistos.add(up);
+    vistos.add(q.next());
+    expect(vistos.toSet().length, 4);
+  });
 }
