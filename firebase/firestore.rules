@@ -26,6 +26,13 @@ service cloud.firestore {
       allow read, write: if request.auth.uid == "N5sv9GubvwOvapwv72nwrhWzBtK2";
     }
 
+    // Configuracion publica de la app (p. ej. config/codigo_invitacion).
+    // Solo lectura: se cambia desde la consola de Firebase.
+    match /config/{document} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // Categories: read public (reader app may use later), write admin-only.
     match /categories/{document} {
       allow read: if true;

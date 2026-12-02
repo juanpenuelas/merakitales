@@ -1,6 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
+import 'plan_pricing.dart';
 import 'revenuecat_config.dart';
 
 class PurchasesWrapper {
@@ -14,6 +16,15 @@ class PurchasesWrapper {
   Future<CustomerInfo> purchasePackage(Package package) async =>
       (await Purchases.purchase(PurchaseParams.package(package))).customerInfo;
   Future<CustomerInfo> restorePurchases() => Purchases.restorePurchases();
+  Future<CustomerInfo> purchaseOption(SubscriptionOption option) async =>
+      (await Purchases.purchase(PurchaseParams.subscriptionOption(option))).customerInfo;
+  Future<void> presentCodeRedemptionSheet() => Purchases.presentCodeRedemptionSheet();
+  Future<Map<String, IntroEligibility>> checkTrialEligibility(List<String> ids) =>
+      Purchases.checkTrialOrIntroductoryPriceEligibility(ids);
+  /// Código de invitación vigente para Android: documento config/codigo_invitacion
+  /// con los campos `codigo` y `oferta` (id de la oferta oculta de Google).
+  Future<Map<String, dynamic>?> inviteCodeConfig() async =>
+      (await FirebaseFirestore.instance.collection('config').doc('codigo_invitacion').get()).data();
 }
 
 class PremiumProvider extends ChangeNotifier {
@@ -101,12 +112,29 @@ class PremiumProvider extends ChangeNotifier {
   bool _isLoadingOfferings = false;
   bool get isLoadingOfferings => _isLoadingOfferings;
 
+  // Apple manda la prueba gratis a todos: solo se anuncia a quien es apto.
+  Map<String, bool> _iosTrialEligible = {};
+
+  int? trialDaysFor(Package package) => freeTrialDays(package.storeProduct,
+      iosEligible: _iosTrialEligible[package.storeProduct.identifier] ?? false);
+
   Future<void> loadOfferings() async {
     if (kIsWeb) return;
     _isLoadingOfferings = true;
     notifyListeners();
     try {
       _offerings = await _purchases.getOfferings();
+      if (defaultTargetPlatform == TargetPlatform.iOS) {
+        final ids = [
+          for (final p in _offerings?.current?.availablePackages ?? const <Package>[])
+            p.storeProduct.identifier
+        ];
+        final e = await _purchases.checkTrialEligibility(ids);
+        _iosTrialEligible = {
+          for (final x in e.entries)
+            x.key: x.value.status == IntroEligibilityStatus.introEligibilityStatusEligible
+        };
+      }
     } catch (e) {
       debugPrint("Failed to load RevenueCat offerings: $e");
     } finally {
@@ -135,6 +163,40 @@ class PremiumProvider extends ChangeNotifier {
       return customerInfo.entitlements.all[RevenueCatConfig.entitlementId]?.isActive ?? false;
     } catch (e) {
       debugPrint("Restore failed: $e");
+      return false;
+    }
+  }
+
+  Future<void> presentCodeRedemptionSheet() async {
+    try {
+      await _purchases.presentCodeRedemptionSheet();
+    } catch (e) {
+      debugPrint("Code redemption sheet failed: $e");
+    }
+  }
+
+  /// Oferta de Google para el código escrito, o null si no vale.
+  Future<SubscriptionOption?> optionForInviteCode(String typed) async {
+    final monthly = _offerings?.current?.monthly;
+    if (monthly == null) return null;
+    try {
+      final config = await _purchases.inviteCodeConfig();
+      return optionForCode(monthly.storeProduct, typed,
+          code: config?['codigo'] as String?, offerId: config?['oferta'] as String?);
+    } catch (e) {
+      debugPrint("Invite code lookup failed: $e");
+      return null;
+    }
+  }
+
+  Future<bool> purchaseOption(SubscriptionOption option) async {
+    if (kIsWeb) return false;
+    try {
+      final customerInfo = await _purchases.purchaseOption(option);
+      await _updateWithCustomerInfo(customerInfo);
+      return customerInfo.entitlements.all[RevenueCatConfig.entitlementId]?.isActive ?? false;
+    } catch (e) {
+      debugPrint("Purchase failed: $e");
       return false;
     }
   }
