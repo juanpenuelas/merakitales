@@ -89,6 +89,8 @@ async function publishDraft(draftId, decidedByUid) {
     tale_id: taleId,
     tale_common_data_ref: commonRef,
     audio_url: audioUrlEs,
+    // El vídeo ya está subido; el borrador solo guarda su enlace (opcional).
+    ...(d.video_url_es && { video_url: d.video_url_es }),
     is_premium_tale: d.is_premium_tale ?? false,
     category_id: d.category_id ?? null,
   });
@@ -110,6 +112,8 @@ async function publishDraft(draftId, decidedByUid) {
     tale_id: taleId,
     tale_common_data_ref: commonRef,
     audio_url: audioUrlEn,
+    // El vídeo ya está subido; el borrador solo guarda su enlace (opcional).
+    ...(d.video_url_en && { video_url: d.video_url_en }),
     is_premium_tale: d.is_premium_tale ?? false,
     category_id: d.category_id ?? null,
   });

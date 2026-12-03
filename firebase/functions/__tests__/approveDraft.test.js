@@ -269,4 +269,28 @@ describe("approveDraft", () => {
     const talesSets = admin.__sets.filter((s) => s.name === "tales").slice(-2);
     expect(talesSets[0].d.image_url_640px).toMatch(/tales\/31\/image_640\.png$/);
   });
+
+  test("lleva el vídeo de cada idioma del borrador a su cuento", async () => {
+    const admin = require("../src/admin");
+    admin.__setDraft("scheduled", true);
+    admin.__setDraftOverrides({ video_url_es: "https://v/es.mp4", video_url_en: "https://v/en.mp4" });
+
+    await approveDraftHandler({ data: { draftId: "d1" }, auth: { uid: "admin" } });
+
+    const talesSets = admin.__sets.filter((s) => s.name === "tales").slice(-2);
+    expect(talesSets[0].d.video_url).toBe("https://v/es.mp4");
+    expect(talesSets[1].d.video_url).toBe("https://v/en.mp4");
+    admin.__setDraftOverrides({});
+  });
+
+  test("sin vídeo en el borrador, el cuento se publica sin video_url", async () => {
+    const admin = require("../src/admin");
+    admin.__setDraft("pending", true);
+
+    await approveDraftHandler({ data: { draftId: "d1" }, auth: { uid: "admin" } });
+
+    const talesSets = admin.__sets.filter((s) => s.name === "tales").slice(-2);
+    expect("video_url" in talesSets[0].d).toBe(false);
+    expect("video_url" in talesSets[1].d).toBe(false);
+  });
 });
