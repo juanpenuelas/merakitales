@@ -191,4 +191,19 @@ describe("retractTale", () => {
     const draftSets = admin.__sets.filter((s) => s.name === "tale_drafts");
     expect(draftSets[0].d.is_premium_tale).toBe(false);
   });
+
+  test("al despublicar, el borrador conserva el vídeo de cada idioma", async () => {
+    const admin = require("../src/admin");
+    admin.__sets.length = 0;
+    admin.__deletes.length = 0;
+    admin.__esDoc.video_url = "https://v/es.mp4";
+    try {
+      await retractTaleHandler({ data: { taleId: 31 }, auth: { uid: "admin" } });
+      const draft = admin.__sets.filter((s) => s.name === "tale_drafts")[0].d;
+      expect(draft.video_url_es).toBe("https://v/es.mp4");
+      expect("video_url_en" in draft).toBe(false);
+    } finally {
+      delete admin.__esDoc.video_url;
+    }
+  });
 });

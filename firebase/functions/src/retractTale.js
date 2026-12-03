@@ -67,6 +67,9 @@ async function retractTaleHandler(req) {
     retracted_from_tale_id: taleId,
     is_premium_tale: es.is_premium_tale ?? false,
     category_id: es.category_id ?? null,
+    // Para que al volver a publicarlo no pierda el vídeo.
+    ...(es.video_url && { video_url_es: es.video_url }),
+    ...(en.video_url && { video_url_en: en.video_url }),
   });
   batch.delete(esSnap.ref);
   batch.delete(enSnap.ref);
