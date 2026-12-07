@@ -1,388 +1,197 @@
 <!DOCTYPE html>
-<html lang="es" class="scroll-smooth">
+<html lang="es" data-os="other">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Abuela Meraki | Cuentos infantiles para antes de dormir</title>
-    <link rel="icon" type="image/png" href="assets/app_launcher_icon.png">
-    <meta name="description" content="Descarga Abuela Meraki, la app de cuentos mágicos y seguros para antes de dormir. En español e inglés, con ilustraciones de ensueño y narración inmersiva.">
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        playfair: ['"Playfair Display"', 'serif'],
-                        nunito: ['Nunito', 'sans-serif'],
-                    },
-                    colors: {
-                        magical: {
-                            blue: '#3B82F6',
-                            purple: '#8B5CF6',
-                            gold: '#FBBF24',
-                            dark: '#0B0F19',
-                            darker: '#06080D'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Custom Magical Animations */
-        body {
-            background-color: #06080D;
-            color: #E0E7FF;
-        }
-        .fade-in-up {
-            opacity: 0;
-            transform: translateY(40px);
-            transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .fade-in-up.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-        .scale-in {
-            opacity: 0;
-            transform: scale(0.9);
-            transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .scale-in.visible {
-            opacity: 1;
-            transform: scale(1);
-        }
-        .floating {
-            animation: floating 4s ease-in-out infinite;
-        }
-        @keyframes floating {
-            0% { transform: translateY(0px); }
-            50% { transform: translateY(-15px); }
-            100% { transform: translateY(0px); }
-        }
-        /* Magical Sparkles Background */
-        .sparkles {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            background-image: 
-                radial-gradient(2px 2px at 20px 30px, #FDE68A, rgba(0,0,0,0)),
-                radial-gradient(2px 2px at 40px 70px, #E0E7FF, rgba(0,0,0,0)),
-                radial-gradient(2px 2px at 50px 160px, #FDE68A, rgba(0,0,0,0)),
-                radial-gradient(2px 2px at 90px 40px, #E0E7FF, rgba(0,0,0,0)),
-                radial-gradient(2px 2px at 130px 80px, #FDE68A, rgba(0,0,0,0)),
-                radial-gradient(2px 2px at 160px 120px, #E0E7FF, rgba(0,0,0,0));
-            background-repeat: repeat;
-            background-size: 200px 200px;
-            animation: twinkle 5s linear infinite;
-            opacity: 0.5;
-            z-index: 0;
-        }
-        @keyframes twinkle {
-            0% { transform: translateY(0); opacity: 0.3; }
-            50% { opacity: 0.8; }
-            100% { transform: translateY(-200px); opacity: 0.3; }
-        }
-        
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.03);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
-        }
-        
-        .golden-text {
-            background: linear-gradient(to right, #FCD34D, #F59E0B, #FCD34D);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        
-        .glow-button {
-            position: relative;
-        }
-        .glow-button::before {
-            content: '';
-            position: absolute;
-            top: -2px; left: -2px; right: -2px; bottom: -2px;
-            background: linear-gradient(45deg, #F59E0B, #8B5CF6, #F59E0B);
-            z-index: -1;
-            border-radius: inherit;
-            filter: blur(10px);
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
-        .glow-button:hover::before {
-            opacity: 1;
-            animation: spin 3s linear infinite;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abuela Meraki · Cuentos para dormir con voz y vídeo, sin anuncios</title>
+  <meta name="description" content="Cuentos para dormir narrados con voz cálida y vídeo tranquilo, sin anuncios. Prueba 7 días gratis en iPhone y Android.">
+  <meta name="theme-color" content="#FAF5EA">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="Abuela Meraki">
+  <meta property="og:title" content="Abuela Meraki · Cuentos para dormir">
+  <meta property="og:description" content="Cuentos para dormir narrados con voz cálida y vídeo tranquilo, sin anuncios. Prueba 7 días gratis.">
+  <meta property="og:image" content="assets/web/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="assets/web/icon-96.png">
+  <link rel="apple-touch-icon" href="assets/web/icon-180.png">
+  <link rel="alternate" hreflang="en" href="en/">
+  <link rel="preload" href="assets/web/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/web/site.css">
+  <script>!function(d,n){var u=n.userAgent;d.dataset.os=/iPhone|iPad|iPod/.test(u)||n.platform==='MacIntel'&&n.maxTouchPoints>1?'ios':/Android/.test(u)?'android':'other'}(document.documentElement,navigator)</script>
+  <script src="assets/web/site.js" defer></script>
 </head>
-<body class="font-nunito antialiased overflow-x-hidden selection:bg-magical-purple selection:text-white">
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0Z"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="i-noads" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+    <symbol id="i-voice" viewBox="0 0 24 24"><path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  </svg>
 
-    <!-- Navbar -->
-    <nav class="fixed w-full z-50 transition-all duration-500" id="navbar">
-        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center relative z-10">
-            <div class="flex items-center gap-3">
-                <img src="assets/app_launcher_icon.png" alt="Abuela Meraki Logo" class="w-10 h-10 rounded-xl shadow-[0_0_15px_rgba(251,191,36,0.3)]">
-                <span class="font-playfair font-bold tracking-wide text-lg sm:text-2xl text-white drop-shadow-md" id="nav-brand">Abuela Meraki</span>
-            </div>
-            <div class="flex items-center gap-4">
-                <div class="flex items-center gap-2 text-sm font-semibold tracking-wider">
-                    <span class="text-magical-gold drop-shadow-md">ES</span>
-                    <span class="text-white/20">|</span>
-                    <a href="en/" class="text-white hover:text-magical-gold transition-colors">EN</a>
-                </div>
-                <a href="#download" class="hidden sm:inline-block bg-gradient-to-r from-magical-gold to-yellow-600 text-magical-darker font-bold px-6 py-2 rounded-full shadow-[0_0_15px_rgba(251,191,36,0.4)] transition-all transform hover:scale-105 hover:shadow-[0_0_25px_rgba(251,191,36,0.6)]">Descargar App</a>
-            </div>
-        </div>
-        <div id="nav-bg" class="absolute inset-0 bg-magical-darker/80 backdrop-blur-md border-b border-white/5 opacity-0 transition-opacity duration-500"></div>
-    </nav>
+  <main>
+    <section class="hero" aria-labelledby="titulo">
+      <div class="wrap">
+        <header class="top">
+          <a class="brand" href="./">
+            <img src="assets/web/icon-96.png" alt="" width="44" height="44">
+            <span><strong>Abuela Meraki</strong><small>Cuentos para dormir</small></span>
+          </a>
+          <a class="lang" href="en/" hreflang="en" lang="en">English</a>
+        </header>
 
-    <!-- Chapter 1: Hero Hook -->
-    <section class="relative min-h-screen flex items-center justify-center pt-20 pb-12 overflow-hidden bg-magical-darker">
-        <!-- Hero Background Image -->
-        <div class="absolute inset-0 z-0">
-            <div class="absolute inset-0 bg-gradient-to-b from-magical-darker/80 via-magical-darker/60 to-magical-darker z-10"></div>
-            <img src="assets/magical_storybook_hero_1782997569385.jpg" alt="Magical Storybook" class="w-full h-full object-cover object-center opacity-80 scale-105 transform origin-center animate-[pulse_20s_ease-in-out_infinite_alternate]">
-        </div>
-        
-        <div class="sparkles z-0"></div>
-        
-        <div class="max-w-6xl mx-auto px-4 grid lg:grid-cols-2 gap-16 items-center relative z-10">
-            <div class="text-center lg:text-left fade-in-up mt-10 lg:mt-0">
-                <div class="inline-flex items-center gap-2 py-1.5 px-4 rounded-full glass-panel border-white/10 text-magical-gold font-semibold text-xs tracking-widest uppercase mb-6 shadow-[0_0_20px_rgba(251,191,36,0.2)]">
-                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
-                    Cuentos Mágicos Infantiles
-                </div>
-                <h1 class="font-playfair text-5xl md:text-7xl font-bold leading-tight mb-6 text-white drop-shadow-2xl">
-                    Abre la puerta a la <br>
-                    <span class="golden-text italic">imaginación</span>
-                </h1>
-                <p class="text-xl md:text-2xl text-indigo-200 mb-10 max-w-lg mx-auto lg:mx-0 font-light leading-relaxed drop-shadow-md">
-                    Descubre un universo de historias seguras, evocadoras y hermosamente ilustradas para la hora de dormir.
-                </p>
-                <div class="flex flex-col sm:flex-row gap-5 justify-center lg:justify-start">
-                    <a href="#download" class="glow-button relative bg-gradient-to-r from-magical-gold to-yellow-600 text-magical-darker font-bold text-lg px-8 py-4 rounded-full shadow-[0_0_20px_rgba(251,191,36,0.3)] transition-all transform hover:-translate-y-1 flex items-center justify-center gap-3">
-                        <span>Empezar aventura</span>
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
-                    </a>
-                </div>
+        <div class="hero-grid">
+          <div>
+            <h1 id="titulo">Que la magia empiece <em>esta noche</em></h1>
+            <p class="value">Cuentos para dormir narrados con voz cálida y vídeo tranquilo, sin anuncios.</p>
+            <p class="offer"><span class="pill">7 días gratis</span> Luego 3,99 €/mes. Cancela cuando quieras.</p>
+            <div class="stores" id="hero-stores">
+              <a class="store store--apple" href="https://apps.apple.com/app/cuentos-infantiles-merakily/id6478879040"><img src="assets/tiendas/app-store-es.svg" alt="Consíguelo en el App Store" width="120" height="40"></a>
+              <a class="store store--play" href="https://play.google.com/store/apps/details?id=com.merakily.merakitales"><img src="assets/tiendas/google-play-es.png" alt="Disponible en Google Play" width="646" height="192"></a>
             </div>
-            
-            <div class="relative fade-in-up" style="transition-delay: 0.3s;">
-                <!-- Phone Mockup with Real Example -->
-                <div class="relative mx-auto w-72 md:w-[340px] h-[550px] md:h-[650px] bg-slate-900 rounded-[3rem] border-[8px] border-slate-800 shadow-[0_0_50px_rgba(139,92,246,0.4)] overflow-hidden floating">
-                    <!-- Notch -->
-                    <div class="absolute top-0 inset-x-0 h-6 bg-slate-800 rounded-b-3xl w-40 mx-auto z-30"></div>
-                    
-                    <!-- App UI Mockup inside -->
-                    <div class="w-full h-full bg-[#0D1128] relative flex flex-col items-center p-6 text-center pt-14 overflow-y-auto custom-scrollbar z-20">
-                        <div class="relative w-full h-56 rounded-2xl mb-6 shadow-2xl overflow-hidden group border border-white/10">
-                            <img src="assets/meraki_tales_image01.png" alt="El Gato Viajero" class="w-full h-full object-cover transform transition-transform duration-700 group-hover:scale-110">
-                            <div class="absolute inset-0 bg-gradient-to-t from-[#0D1128] via-transparent to-transparent opacity-80"></div>
-                        </div>
-                        
-                        <h3 class="font-playfair text-white text-3xl font-bold mb-3 drop-shadow-md">El Gato Viajero</h3>
-                        <p class="text-indigo-200/80 text-sm mb-8 text-left w-full px-2 leading-relaxed font-light">
-                            En una tranquila ciudad, vivía un gato llamado Leo. A diferencia de otros gatos que disfrutaban durmiendo y cazando ratones, Leo soñaba con aventuras...
-                        </p>
-                        
-                        <!-- Audio Player Example -->
-                        <div class="w-full bg-white/5 rounded-2xl p-4 backdrop-blur-md border border-white/10 mt-auto mb-2 shadow-[0_4px_30px_rgba(0,0,0,0.3)]">
-                            <p class="text-xs text-magical-gold font-semibold mb-3 text-left px-1 flex items-center gap-2 tracking-wide uppercase">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.898a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
-                                Escucha el cuento
-                            </p>
-                            <audio controls class="w-full h-8 outline-none filter drop-shadow-md">
-                                <source src="https://firebasestorage.googleapis.com/v0/b/merakitales-5rltbl.appspot.com/o/audio%2F026_el_gato_viajero_001_audio_spanish.mp3?alt=media&token=ebc9e5dc-95b6-4ee9-9ea2-a1629a48f20b" type="audio/mpeg">
-                            </audio>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <p class="code">¿Tienes el código <b>ABUELA</b>? Tu primer mes, gratis.</p>
+            <ul class="facts">
+              <li><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>37 cuentos con vídeo</li>
+              <li><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg>5 gratis cada semana</li>
+              <li><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg>Uno nuevo cada jueves</li>
+            </ul>
+          </div>
+          <div class="hero-media">
+            <video src="assets/web/hero.mp4" poster="assets/web/hero.jpg" width="720" height="900" autoplay muted loop playsinline preload="auto" aria-label="Un zorrito de luz sale del móvil y llena de magia la habitación de un niño que se va a dormir"></video>
+          </div>
         </div>
+      </div>
     </section>
 
-    <!-- Chapter 2: The Magic Split -->
-    <section class="py-32 relative overflow-hidden bg-gradient-to-b from-magical-darker to-[#0F132E]">
-        <div class="absolute right-0 top-1/4 w-96 h-96 bg-magical-purple rounded-full mix-blend-screen filter blur-[100px] opacity-20"></div>
-        
-        <div class="max-w-6xl mx-auto px-4 grid lg:grid-cols-2 gap-16 items-center">
-            <div class="order-2 lg:order-1 relative fade-in-up">
-                <div class="relative w-full aspect-square rounded-[3rem] overflow-hidden shadow-[0_0_50px_rgba(0,0,0,0.5)] border border-white/5">
-                    <img src="assets/mysterious_owl_features_1782997578890.jpg" alt="Mysterious Owl" class="w-full h-full object-cover">
-                    <div class="absolute inset-0 bg-gradient-to-tr from-magical-darker/60 to-transparent"></div>
-                </div>
-                <!-- Floating badge -->
-                <div class="absolute -bottom-8 -right-8 lg:-right-12 glass-panel p-6 rounded-3xl animate-[floating_5s_ease-in-out_infinite]">
-                    <p class="text-magical-gold font-playfair italic text-xl mb-1">"Una experiencia"</p>
-                    <p class="text-white font-bold text-2xl">Mágica y Segura</p>
-                </div>
-            </div>
-            
-            <div class="order-1 lg:order-2 fade-in-up">
-                <h2 class="font-playfair text-4xl md:text-5xl font-bold text-white mb-8 leading-tight">
-                    El misterio y la maravilla de <span class="golden-text italic">aprender soñando</span>
-                </h2>
-                <p class="text-xl text-indigo-200/90 leading-relaxed font-light mb-8">
-                    Sabemos lo difícil que puede ser encontrar cuentos nuevos cada noche que logren relajar y fascinar a los más pequeños. Hemos creado un entorno donde cada historia es un tesoro por descubrir.
-                </p>
-                <ul class="space-y-6">
-                    <li class="flex items-start gap-4">
-                        <div class="w-12 h-12 rounded-2xl glass-panel flex justify-center items-center flex-shrink-0 text-magical-gold shadow-[0_0_15px_rgba(251,191,36,0.2)]">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
-                        </div>
-                        <div>
-                            <h4 class="text-white font-bold text-xl mb-1">Atmósfera Relajante</h4>
-                            <p class="text-indigo-200/70 text-sm">Diseño oscuro pensado para no cansar la vista antes de dormir.</p>
-                        </div>
-                    </li>
-                    <li class="flex items-start gap-4">
-                        <div class="w-12 h-12 rounded-2xl glass-panel flex justify-center items-center flex-shrink-0 text-magical-purple shadow-[0_0_15px_rgba(139,92,246,0.2)]">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
-                        </div>
-                        <div>
-                            <h4 class="text-white font-bold text-xl mb-1">Entorno 100% Seguro</h4>
-                            <p class="text-indigo-200/70 text-sm">Contenido cuidadosamente diseñado para ofrecer una experiencia mágica y segura.</p>
-                        </div>
-                    </li>
-                </ul>
-            </div>
+    <section aria-labelledby="como">
+      <div class="wrap">
+        <div class="head">
+          <p class="eyebrow">Cómo funciona</p>
+          <h2 id="como">Tres pasos y a dormir</h2>
         </div>
+        <ol class="steps">
+          <li><span class="num">1</span><h3>Descarga la app</h3><p>Gratis en iPhone y Android. Los primeros 7 días de suscripción no pagas nada.</p></li>
+          <li><span class="num">2</span><h3>Elegid el cuento</h3><p>Por temas, como animales y naturaleza o amistad y valores.</p></li>
+          <li><span class="num">3</span><h3>Luz baja y a escuchar</h3><p>Con vídeo o solo con la voz. Y a dejarse llevar hasta el último bostezo.</p></li>
+        </ol>
+        <ul class="shots" aria-label="Pantallas de la app">
+          <li><img src="assets/web/app/es-01.jpg" alt="Cuentos para dormir con vídeo y voz" width="540" height="1174" loading="lazy"></li>
+          <li><img src="assets/web/app/es-02.jpg" alt="Un cuento nuevo cada semana" width="540" height="1174" loading="lazy"></li>
+          <li><img src="assets/web/app/es-03.jpg" alt="Sin anuncios, pensado para niños" width="540" height="1174" loading="lazy"></li>
+          <li><img src="assets/web/app/es-04.jpg" alt="Cuentos seguidos hasta 2 horas" width="540" height="1174" loading="lazy"></li>
+          <li><img src="assets/web/app/es-05.jpg" alt="Cuentos que enseñan valores" width="540" height="1174" loading="lazy"></li>
+          <li><img src="assets/web/app/es-06.jpg" alt="Prueba 7 días gratis" width="540" height="1174" loading="lazy"></li>
+        </ul>
+        <p class="hint">Desliza para ver más pantallas →</p>
+      </div>
     </section>
 
-    <!-- Chapter 3: Features Grids -->
-    <section class="py-24 relative bg-[#0F132E]">
-        <div class="absolute left-0 top-1/2 w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
-        
-        <div class="max-w-6xl mx-auto px-4">
-            <div class="text-center mb-20 fade-in-up">
-                <h2 class="font-playfair text-4xl md:text-5xl font-bold text-white mb-6">Tesoros en cada página</h2>
-                <p class="text-xl text-indigo-200/80 font-light max-w-2xl mx-auto">Un baúl de maravillas diseñado con mimo para cautivar corazones curiosos.</p>
-            </div>
-            
-            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <!-- Feature 1 -->
-                <div class="glass-panel rounded-3xl p-8 hover:-translate-y-2 transition-transform duration-300 scale-in" style="transition-delay: 0.1s;">
-                    <div class="w-14 h-14 bg-gradient-to-br from-indigo-500/20 to-purple-500/20 text-indigo-400 rounded-2xl flex items-center justify-center mb-6 border border-indigo-500/30">
-                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-                    </div>
-                    <h3 class="font-playfair text-2xl font-bold mb-3 text-white">Historias Originales</h3>
-                    <p class="text-indigo-200/70 font-light text-sm leading-relaxed">Relatos inéditos con valores universales, alejados de los clásicos repetitivos.</p>
-                </div>
-                
-                <!-- Feature 2 -->
-                <div class="glass-panel rounded-3xl p-8 hover:-translate-y-2 transition-transform duration-300 scale-in" style="transition-delay: 0.2s;">
-                    <div class="w-14 h-14 bg-gradient-to-br from-yellow-500/20 to-orange-500/20 text-yellow-400 rounded-2xl flex items-center justify-center mb-6 border border-yellow-500/30">
-                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                    </div>
-                    <h3 class="font-playfair text-2xl font-bold mb-3 text-white">Arte de Ensueño</h3>
-                    <p class="text-indigo-200/70 font-light text-sm leading-relaxed">Ilustraciones mágicas, ricas en detalle, que envuelven la historia en misterio y belleza.</p>
-                </div>
-                
-                <!-- Feature 3 -->
-                <div class="glass-panel rounded-3xl p-8 hover:-translate-y-2 transition-transform duration-300 scale-in" style="transition-delay: 0.3s;">
-                    <div class="w-14 h-14 bg-gradient-to-br from-emerald-500/20 to-teal-500/20 text-emerald-400 rounded-2xl flex items-center justify-center mb-6 border border-emerald-500/30">
-                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"></path></svg>
-                    </div>
-                    <h3 class="font-playfair text-2xl font-bold mb-3 text-white">Magia Bilingüe</h3>
-                    <p class="text-indigo-200/70 font-light text-sm leading-relaxed">Cuentos disponibles en <strong>Español</strong> e <strong>Inglés</strong> para fomentar el aprendizaje temprano de idiomas.</p>
-                </div>
-                
-                <!-- Feature 4 -->
-                <div class="glass-panel rounded-3xl p-8 hover:-translate-y-2 transition-transform duration-300 scale-in" style="transition-delay: 0.4s;">
-                    <div class="w-14 h-14 bg-gradient-to-br from-pink-500/20 to-rose-500/20 text-pink-400 rounded-2xl flex items-center justify-center mb-6 border border-pink-500/30">
-                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
-                    </div>
-                    <h3 class="font-playfair text-2xl font-bold mb-3 text-white">Narración Inmersiva</h3>
-                    <p class="text-indigo-200/70 font-light text-sm leading-relaxed">Audios locutados profesionalmente con efectos de sonido que dan vida a cada aventura.</p>
-                </div>
-            </div>
+    <section class="alt" aria-labelledby="padres">
+      <div class="wrap">
+        <div class="head">
+          <p class="eyebrow">Para ti, que lo acuestas cada noche</p>
+          <h2 id="padres">Pensada para la hora de dormir</h2>
         </div>
+        <div class="benefits">
+          <div class="benefit"><span class="badge"><svg class="i" aria-hidden="true"><use href="#i-noads"/></svg></span><div><h3>Sin anuncios</h3><p>Nada interrumpe el cuento ni le lleva a otra cosa.</p></div></div>
+          <div class="benefit"><span class="badge"><svg class="i" aria-hidden="true"><use href="#i-voice"/></svg></span><div><h3>Voz cálida y pausada</h3><p>Cada cuento está narrado con calma, para ir bajando el ritmo.</p></div></div>
+          <div class="benefit"><span class="badge"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></span><div><h3>Vídeo tranquilo o solo voz</h3><p>Ilustraciones que se mueven despacio. O, si lo preferís, solo la voz.</p></div></div>
+          <div class="benefit"><span class="badge"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg></span><div><h3>Cuentos con valores</h3><p>Amistad, paciencia, saber escuchar, entender el enfado…</p></div></div>
+          <div class="benefit"><span class="badge"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span><div><h3>Siempre hay algo nuevo</h3><p>Cada lunes cambian los 5 cuentos gratis y cada jueves llega uno nuevo.</p></div></div>
+          <div class="benefit"><span class="badge"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span><div><h3>Pagos protegidos</h3><p>Para pagar o abrir enlaces externos, la app hace antes una pregunta para adultos.</p></div></div>
+        </div>
+      </div>
     </section>
 
-    <!-- Chapter 5: Final CTA -->
-    <section id="download" class="py-32 relative overflow-hidden bg-magical-darker">
-        <!-- Radial glow -->
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-3xl h-96 bg-magical-purple rounded-full mix-blend-screen filter blur-[120px] opacity-20"></div>
-        
-        <div class="max-w-4xl mx-auto px-4 text-center relative z-10 fade-in-up">
-            <h2 class="font-playfair text-5xl md:text-7xl font-bold mb-8 text-white drop-shadow-lg">El viaje <span class="golden-text italic">comienza</span> aquí</h2>
-            <p class="text-xl text-indigo-200/80 mb-12 max-w-2xl mx-auto font-light leading-relaxed">
-                Únete a las familias que ya disfrutan de estas historias mágicas cada noche. Descarga Abuela Meraki y despierta su imaginación.
-            </p>
-            <div class="flex flex-col sm:flex-row gap-6 justify-center items-center">
-                <!-- App Store Button -->
-                <a href="https://apps.apple.com/app/cuentos-infantiles-merakily/id6478879040" target="_blank" rel="noopener noreferrer" class="inline-block transition-transform hover:-translate-y-1"><img src="assets/tiendas/app-store-es.svg" alt="Consíguelo en el App Store" class="h-14 w-auto"></a>
-                <!-- Google Play Button -->
-                <a href="https://play.google.com/store/apps/details?id=com.merakily.merakitales" target="_blank" rel="noopener noreferrer" class="inline-block transition-transform hover:-translate-y-1"><img src="assets/tiendas/google-play-es.png" alt="Disponible en Google Play" class="h-14 w-auto"></a>
-            </div>
+    <section aria-labelledby="personajes">
+      <div class="wrap">
+        <div class="head">
+          <p class="eyebrow">Los cuentos</p>
+          <h2 id="personajes">Personajes que le acompañan hasta dormirse</h2>
+          <p>Un zorro que aprende a escuchar, una ballena que canta, un búho que no ve bien… 37 cuentos con vídeo, en español y en inglés.</p>
         </div>
+        <ul class="tales">
+          <li class="tale"><img src="assets/web/cuentos/43.jpg" alt="" width="600" height="450" loading="lazy"><h3>El zorro que aprendió a escuchar</h3></li>
+          <li class="tale"><img src="assets/web/cuentos/52.jpg" alt="" width="600" height="450" loading="lazy"><h3>La ballena que canta al corazón</h3></li>
+          <li class="tale"><img src="assets/web/cuentos/70.jpg" alt="" width="600" height="450" loading="lazy"><h3>La tortuga y el viento travieso</h3></li>
+          <li class="tale"><img src="assets/web/cuentos/57.jpg" alt="" width="600" height="450" loading="lazy"><h3>Olmo, el pulpo de los mil colores</h3></li>
+          <li class="tale"><img src="assets/web/cuentos/54.jpg" alt="" width="600" height="450" loading="lazy"><h3>El búho con gafas</h3></li>
+          <li class="tale"><img src="assets/web/cuentos/55.jpg" alt="" width="600" height="450" loading="lazy"><h3>La araña tejedora de sueños</h3></li>
+          <li class="tale"><img src="assets/web/cuentos/69.jpg" alt="" width="600" height="450" loading="lazy"><h3>El erizo y sus globos de colores</h3></li>
+          <li class="tale"><img src="assets/web/cuentos/31.jpg" alt="" width="600" height="450" loading="lazy"><h3>El faro y la luna</h3></li>
+        </ul>
+      </div>
     </section>
 
-    <!-- Footer -->
-    <footer class="bg-black/80 border-t border-white/5 text-indigo-200/40 py-10 text-center relative z-10">
-        <div class="flex justify-center items-center gap-2 mb-4">
-            <img src="assets/app_launcher_icon.png" alt="Logo" class="w-6 h-6 rounded-md opacity-50 grayscale">
-            <span class="font-playfair italic">Abuela Meraki</span>
+    <section class="alt" aria-labelledby="oferta">
+      <div class="wrap offer-grid">
+        <div class="offer-card">
+          <p class="eyebrow">Prueba sin compromiso</p>
+          <h2 id="oferta">7 días gratis</h2>
+          <p class="price">Después, <b>3,99 € al mes</b>. Cancela cuando quieras.</p>
+          <ul class="checks">
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Todos los cuentos, con vídeo y voz</li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Sin anuncios</li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Un cuento nuevo cada jueves</li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>En español y en inglés</li>
+          </ul>
+          <div class="stores">
+            <a class="store store--apple" href="https://apps.apple.com/app/cuentos-infantiles-merakily/id6478879040"><img src="assets/tiendas/app-store-es.svg" alt="Consíguelo en el App Store" width="120" height="40" loading="lazy"></a>
+            <a class="store store--play" href="https://play.google.com/store/apps/details?id=com.merakily.merakitales"><img src="assets/tiendas/google-play-es.png" alt="Disponible en Google Play" width="646" height="192" loading="lazy"></a>
+          </div>
+          <p class="code">Con el código <b>ABUELA</b>, el primer mes es gratis.</p>
         </div>
-        <div class="flex justify-center gap-6 mb-6 text-xs font-semibold uppercase tracking-wider text-indigo-200/60">
-            <a href="privacy.html" class="hover:text-magical-gold transition-colors">Política de Privacidad</a>
-            <a href="terms.html" class="hover:text-magical-gold transition-colors">Términos de Servicio</a>
+
+        <div class="faq">
+          <h2>Preguntas frecuentes</h2>
+          <details><summary>¿Cuánto cuesta?</summary><p>La app se descarga gratis y cada semana tiene 5 cuentos gratis. La suscripción cuesta 3,99 € al mes, empieza con 7 días de prueba gratis y abre todos los cuentos.</p></details>
+          <details><summary>¿Puedo cancelar cuando quiera?</summary><p>Sí. Se cancela en un momento desde las suscripciones del App Store o de Google Play. Si cancelas durante los 7 días de prueba, no se te cobra nada.</p></details>
+          <details><summary>¿Cómo uso el código ABUELA?</summary><p>En la app, abre la pantalla Premium y toca «¿Tienes un código?». Escribe ABUELA y tendrás el primer mes gratis. Funciona en iPhone y en Android.</p></details>
+          <details><summary>¿Tiene anuncios?</summary><p>No. Ni anuncios ni nada que le saque del cuento.</p></details>
+          <details><summary>¿En qué idiomas está?</summary><p>En español y en inglés: los mismos cuentos, cada uno con su voz y su vídeo.</p></details>
+          <details><summary>¿Hay cuentos nuevos?</summary><p>Sí. Cada jueves llega un cuento nuevo, y cada lunes cambian los 5 cuentos gratis de la semana.</p></details>
         </div>
-        <p class="font-nunito text-xs">&copy; 2026 Abuela Meraki. Todos los derechos reservados.</p>
-    </footer>
+      </div>
+    </section>
 
-    <!-- Intersection Observer Script for Scroll Animations -->
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const observerOptions = {
-                root: null,
-                rootMargin: '0px',
-                threshold: 0.15
-            };
+    <section class="final" aria-labelledby="final">
+      <div class="wrap">
+        <div class="night">
+          <h2 id="final">El cuento de esta noche ya le está esperando</h2>
+          <p>Descarga Abuela Meraki gratis y prueba 7 días todos los cuentos.</p>
+          <div class="stores">
+            <a class="store store--apple" href="https://apps.apple.com/app/cuentos-infantiles-merakily/id6478879040"><img src="assets/tiendas/app-store-es.svg" alt="Consíguelo en el App Store" width="120" height="40" loading="lazy"></a>
+            <a class="store store--play" href="https://play.google.com/store/apps/details?id=com.merakily.merakitales"><img src="assets/tiendas/google-play-es.png" alt="Disponible en Google Play" width="646" height="192" loading="lazy"></a>
+          </div>
+          <p class="code">Con el código <b>ABUELA</b>, el primer mes es gratis.</p>
+        </div>
+      </div>
+    </section>
+  </main>
 
-            const observer = new IntersectionObserver((entries, observer) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('visible');
-                        observer.unobserve(entry.target);
-                    }
-                });
-            }, observerOptions);
+  <footer>
+    <div class="wrap foot">
+      <span>© 2026 Abuela Meraki</span>
+      <nav aria-label="Enlaces legales">
+        <a href="privacy.html">Privacidad</a>
+        <a href="terms.html">Términos</a>
+        <a href="mailto:soporte@merakily.com">Contacto</a>
+        <a href="en/" hreflang="en" lang="en">English</a>
+      </nav>
+    </div>
+  </footer>
 
-            // Observe all elements with fade-in-up or scale-in classes
-            document.querySelectorAll('.fade-in-up, .scale-in').forEach(el => {
-                observer.observe(el);
-            });
-
-            // Navbar scroll effect
-            const navbar = document.getElementById('navbar');
-            const navBg = document.getElementById('nav-bg');
-            window.addEventListener('scroll', () => {
-                if (window.scrollY > 50) {
-                    navbar.classList.remove('py-4');
-                    navbar.classList.add('py-2');
-                    navBg.classList.remove('opacity-0');
-                    navBg.classList.add('opacity-100');
-                } else {
-                    navbar.classList.add('py-4');
-                    navbar.classList.remove('py-2');
-                    navBg.classList.add('opacity-0');
-                    navBg.classList.remove('opacity-100');
-                }
-            });
-        });
-    </script>
+  <div class="sticky">
+    <p><strong>7 días gratis</strong>Cancela cuando quieras</p>
+    <div class="stores">
+      <a class="store store--apple" href="https://apps.apple.com/app/cuentos-infantiles-merakily/id6478879040"><img src="assets/tiendas/app-store-es.svg" alt="Consíguelo en el App Store" width="120" height="40" loading="lazy"></a>
+      <a class="store store--play" href="https://play.google.com/store/apps/details?id=com.merakily.merakitales"><img src="assets/tiendas/google-play-es.png" alt="Disponible en Google Play" width="646" height="192" loading="lazy"></a>
+    </div>
+  </div>
 </body>
 </html>
