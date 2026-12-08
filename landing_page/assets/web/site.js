@@ -1,12 +1,16 @@
 // No analytics, no cookies. Three small jobs:
 (function () {
-  // 1. Hand the ad's UTM tags to Google Play, so Play Console can count installs per campaign.
+  // 1. Hand the ad's campaign to the stores, so Play Console and App Store Connect can count installs per campaign.
   var q = new URLSearchParams(location.search);
   var ref = 'utm_source=' + encodeURIComponent(q.get('utm_source') || 'web') +
     '&utm_medium=' + encodeURIComponent(q.get('utm_medium') || 'landing') +
     (q.get('utm_campaign') ? '&utm_campaign=' + encodeURIComponent(q.get('utm_campaign')) : '');
   document.querySelectorAll('a[href^="https://play.google.com/store/apps/details"]').forEach(function (a) {
     a.href += '&referrer=' + encodeURIComponent(ref);
+  });
+  // pt = our App Store provider token; ct is capped at 30 characters by App Store Connect.
+  document.querySelectorAll('a[href^="https://apps.apple.com/app/"]').forEach(function (a) {
+    a.href += '?pt=118537295&ct=' + encodeURIComponent((q.get('utm_campaign') || 'web').slice(0, 30)) + '&mt=8';
   });
 
   // 2. Respect reduced motion: no autoplaying video.
