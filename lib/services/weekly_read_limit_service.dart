@@ -1,7 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 class WeeklyReadLimitService {
-  static const int _maxReadsPerWeek = 7;
+  static const int maxReadsPerWeek = 3;
   static const String _readTalesKey = 'weekly_read_tales';
   static const String _weekStartKey = 'weekly_read_start_date';
 
@@ -57,7 +57,7 @@ class WeeklyReadLimitService {
     }
 
     // Check if limit is reached
-    if (readTales.length >= _maxReadsPerWeek) {
+    if (readTales.length >= maxReadsPerWeek) {
       return false;
     }
 

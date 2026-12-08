@@ -98,8 +98,8 @@ class _TaleDetailTabletComponentWidgetState
                     SizedBox(height: 16.0),
                     Text(
                       Localizations.localeOf(context).languageCode == 'es'
-                          ? 'Has alcanzado el límite semanal de 7 cuentos gratis. Vuelve el lunes o hazte Premium.'
-                          : 'You have reached the weekly limit of 7 free tales. Come back on Monday or go Premium.',
+                          ? 'Has alcanzado el límite semanal de ${WeeklyReadLimitService.maxReadsPerWeek} cuentos gratis. Vuelve el lunes o hazte Premium.'
+                          : 'You have reached the weekly limit of ${WeeklyReadLimitService.maxReadsPerWeek} free tales. Come back on Monday or go Premium.',
                       textAlign: TextAlign.center,
                       style: FlutterFlowTheme.of(context).bodyMedium.override(
                         font: GoogleFonts.readexPro(),
