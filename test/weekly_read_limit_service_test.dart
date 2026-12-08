@@ -7,17 +7,17 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  test('can read and record up to 7 unique tales in a week', () async {
+  test('can read and record up to the limit of unique tales in a week', () async {
     final service = WeeklyReadLimitService();
     
-    // Read 7 unique tales
-    for (int i = 1; i <= 7; i++) {
+    // Fill the weekly limit
+    for (int i = 1; i <= WeeklyReadLimitService.maxReadsPerWeek; i++) {
       expect(await service.canRead(i), isTrue);
       await service.recordRead(i);
     }
 
-    // 8th unique tale should fail
-    expect(await service.canRead(8), isFalse);
+    // One more unique tale should fail
+    expect(await service.canRead(99), isFalse);
   });
 
   test('rereading the same tale does not count against the limit', () async {
@@ -29,26 +29,26 @@ void main() {
       await service.recordRead(1);
     }
     
-    // Still can read 6 more unique tales
-    for (int i = 2; i <= 7; i++) {
+    // The rest of the limit is still free
+    for (int i = 2; i <= WeeklyReadLimitService.maxReadsPerWeek; i++) {
       expect(await service.canRead(i), isTrue);
       await service.recordRead(i);
     }
 
-    // 8th unique tale should fail
-    expect(await service.canRead(8), isFalse);
+    // One more unique tale should fail
+    expect(await service.canRead(99), isFalse);
   });
 
   test('limit resets on Monday', () async {
     final service = WeeklyReadLimitService();
     
-    // Read 7 unique tales
-    for (int i = 1; i <= 7; i++) {
+    // Fill the weekly limit
+    for (int i = 1; i <= WeeklyReadLimitService.maxReadsPerWeek; i++) {
       await service.recordRead(i);
     }
 
     // Should fail
-    expect(await service.canRead(8), isFalse);
+    expect(await service.canRead(99), isFalse);
 
     // Simulate time passing to next Monday
     final now = DateTime.now();
@@ -56,7 +56,7 @@ void main() {
     service.setMockTime(nextMonday);
 
     // Should be able to read again
-    expect(await service.canRead(8), isTrue);
+    expect(await service.canRead(99), isTrue);
   });
 
   group('registerOpenAndCheckAllowed', () {
@@ -93,7 +93,7 @@ void main() {
     });
 
     test('cuento gratis con limite alcanzado: bloqueado', () async {
-      for (var i = 1; i <= 7; i++) {
+      for (var i = 1; i <= WeeklyReadLimitService.maxReadsPerWeek; i++) {
         await service.registerOpenAndCheckAllowed(
             taleId: i, userIsPremium: false, taleIsPremium: false);
       }
@@ -104,7 +104,7 @@ void main() {
 
     test('releer un cuento ya leido esta semana con limite lleno: permitido',
         () async {
-      for (var i = 1; i <= 7; i++) {
+      for (var i = 1; i <= WeeklyReadLimitService.maxReadsPerWeek; i++) {
         await service.registerOpenAndCheckAllowed(
             taleId: i, userIsPremium: false, taleIsPremium: false);
       }
@@ -114,7 +114,7 @@ void main() {
     });
 
     test('teaser premium con limite lleno: sigue permitido', () async {
-      for (var i = 1; i <= 7; i++) {
+      for (var i = 1; i <= WeeklyReadLimitService.maxReadsPerWeek; i++) {
         await service.registerOpenAndCheckAllowed(
             taleId: i, userIsPremium: false, taleIsPremium: false);
       }
