@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Cuentos Abuela Meraki</title>
+  <script>
+  // Anuncios: cada móvil va directo a su tienda con la campaña (mismas etiquetas que assets/web/site.js). Ordenador: la web.
+  (function (q, n) {
+    var c = q.get('utm_campaign') || 'web', u = n.userAgent;
+    var ios = /iPhone|iPad|iPod/.test(u) || n.platform === 'MacIntel' && n.maxTouchPoints > 1;
+    var ref = 'utm_source=' + encodeURIComponent(q.get('utm_source') || 'web') +
+      '&utm_medium=' + encodeURIComponent(q.get('utm_medium') || 'landing') + '&utm_campaign=' + encodeURIComponent(c);
+    location.replace(
+      ios ? 'https://apps.apple.com/app/cuentos-infantiles-merakily/id6478879040?pt=118537295&ct=' + encodeURIComponent(c.slice(0, 30)) + '&mt=8'
+      : /Android/.test(u) ? 'https://play.google.com/store/apps/details?id=com.merakily.merakitales&referrer=' + encodeURIComponent(ref)
+      : '/' + location.search);
+  })(new URLSearchParams(location.search), navigator);
+  </script>
+</head>
+<body>
+  <p><a href="https://apps.apple.com/app/cuentos-infantiles-merakily/id6478879040">App Store</a> · <a href="https://play.google.com/store/apps/details?id=com.merakily.merakitales">Google Play</a> · <a href="/">Cuentos Abuela Meraki</a></p>
+</body>
+</html>
