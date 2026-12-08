@@ -64,6 +64,13 @@ class WeeklyReadLimitService {
     return true;
   }
 
+  /// Los tale_id de los cuentos gratis abiertos esta semana.
+  Future<List<int>> readTaleIdsThisWeek() async {
+    final prefs = await SharedPreferences.getInstance();
+    await _checkAndResetLimit(prefs);
+    return (prefs.getStringList(_readTalesKey) ?? []).map(int.parse).toList();
+  }
+
   /// Records a tale as read.
   Future<void> recordRead(int taleId) async {
     final prefs = await SharedPreferences.getInstance();

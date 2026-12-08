@@ -13,6 +13,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../services/subscription_service.dart';
 import '../services/weekly_read_limit_service.dart';
+import 'weekly_limit_sheet.dart';
 import '../pages/subscription_page/subscription_page_widget.dart';
 import 'tale_detail_tablet_component_model.dart';
 export 'tale_detail_tablet_component_model.dart';
@@ -70,79 +71,16 @@ class _TaleDetailTabletComponentWidgetState
         );
 
         if (!allowed) {
-          showModalBottomSheet(
-            context: context,
-            isDismissible: false,
-            enableDrag: false,
-            builder: (context) {
-              return Container(
-                padding: EdgeInsets.all(24.0),
-                decoration: BoxDecoration(
-                  color: FlutterFlowTheme.of(context).secondaryBackground,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(16.0),
-                    topRight: Radius.circular(16.0),
-                  ),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      Localizations.localeOf(context).languageCode == 'es' ? 'Límite semanal alcanzado' : 'Weekly limit reached',
-                      style: FlutterFlowTheme.of(context).headlineSmall.override(
-                        font: GoogleFonts.outfit(),
-                        color: FlutterFlowTheme.of(context).primaryText,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    SizedBox(height: 16.0),
-                    Text(
-                      Localizations.localeOf(context).languageCode == 'es'
-                          ? 'Has alcanzado el límite semanal de ${WeeklyReadLimitService.maxReadsPerWeek} cuentos gratis. Vuelve el lunes o hazte Premium.'
-                          : 'You have reached the weekly limit of ${WeeklyReadLimitService.maxReadsPerWeek} free tales. Come back on Monday or go Premium.',
-                      textAlign: TextAlign.center,
-                      style: FlutterFlowTheme.of(context).bodyMedium.override(
-                        font: GoogleFonts.readexPro(),
-                        color: FlutterFlowTheme.of(context).secondaryText,
-                      ),
-                    ),
-                    SizedBox(height: 24.0),
-                    ElevatedButton(
-                      onPressed: () {
-                        Navigator.pop(context); // Close bottom sheet
-                        Navigator.pop(context); // Close tale detail
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const SubscriptionPageWidget(),
-                          ),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: FlutterFlowTheme.of(context).primary,
-                        minimumSize: Size(double.infinity, 50),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8.0),
-                        ),
-                      ),
-                      child: Text(
-                        Localizations.localeOf(context).languageCode == 'es' ? 'Hazte Premium' : 'Go Premium',
-                        style: TextStyle(color: Colors.white, fontSize: 16),
-                      ),
-                    ),
-                    SizedBox(height: 12.0),
-                    TextButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        Navigator.pop(context);
-                      },
-                      child: Text(Localizations.localeOf(context).languageCode == 'es' ? 'Volver' : 'Back'),
-                    ),
-                  ],
-                ),
-              );
-            },
-          );
+          if (!mounted) return;
+          final navigator = Navigator.of(context);
+          final goPremium =
+              await showWeeklyLimitSheet(context, widget.taleDetailParameter!);
+          navigator.pop(); // Cierra el detalle: este cuento no se puede abrir.
+          if (goPremium == true) {
+            navigator.push(MaterialPageRoute(
+              builder: (context) => const SubscriptionPageWidget(),
+            ));
+          }
         }
       }
     });
