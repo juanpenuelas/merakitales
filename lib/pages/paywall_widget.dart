@@ -1,9 +1,11 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
+import 'package:merakitales/backend/backend.dart';
 import 'package:merakitales/components/parental_gate.dart';
 import 'package:merakitales/components/subscription_legal_links.dart';
 import 'package:merakitales/services/plan_pricing.dart';
@@ -23,6 +25,8 @@ class _PaywallWidgetState extends State<PaywallWidget> {
   bool _isProcessingGatedAction = false;
   // El anual es el plan marcado por defecto; true si el usuario elige el mensual.
   bool _chooseMonthly = false;
+  // Portadas y número de cuentos con vídeo, para enseñar lo que se compra.
+  Future<_Catalog>? _catalog;
 
   @override
   void initState() {
@@ -35,11 +39,14 @@ class _PaywallWidgetState extends State<PaywallWidget> {
     });
   }
 
-  Future<void> _handlePurchase(BuildContext context, PremiumProvider provider, Package package) =>
-      _gated(context, () => _runPurchase(context, () => provider.purchasePackage(package)));
+  Future<void> _handlePurchase(
+          BuildContext context, PremiumProvider provider, Package package) =>
+      _gated(context,
+          () => _runPurchase(context, () => provider.purchasePackage(package)));
 
   /// Pregunta para adultos y, si se acierta, [action]. Evita dobles toques.
-  Future<void> _gated(BuildContext context, Future<void> Function() action) async {
+  Future<void> _gated(
+      BuildContext context, Future<void> Function() action) async {
     if (_isProcessingGatedAction) return;
     _isProcessingGatedAction = true;
     try {
@@ -67,7 +74,9 @@ class _PaywallWidgetState extends State<PaywallWidget> {
         if (option == null) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(
-              isSpanish ? 'Este código no es válido.' : 'This code is not valid.',
+              isSpanish
+                  ? 'Este código no es válido.'
+                  : 'This code is not valid.',
               style: GoogleFonts.readexPro(),
             ),
             backgroundColor: Colors.orange,
@@ -87,7 +96,8 @@ class _PaywallWidgetState extends State<PaywallWidget> {
           controller: controller,
           autofocus: true,
           textCapitalization: TextCapitalization.characters,
-          decoration: InputDecoration(hintText: isSpanish ? 'Escribe tu código' : 'Enter your code'),
+          decoration: InputDecoration(
+              hintText: isSpanish ? 'Escribe tu código' : 'Enter your code'),
         ),
         actions: [
           TextButton(
@@ -103,54 +113,60 @@ class _PaywallWidgetState extends State<PaywallWidget> {
     );
   }
 
-  Future<void> _runPurchase(BuildContext context, Future<bool> Function() buy) async {
-      // Show a loading overlay
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) => const PopScope(
-          canPop: false,
-          child: Center(
-            child: CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF7C3AED)),
-            ),
+  Future<void> _runPurchase(
+      BuildContext context, Future<bool> Function() buy) async {
+    // Show a loading overlay
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const PopScope(
+        canPop: false,
+        child: Center(
+          child: CircularProgressIndicator(
+            valueColor: AlwaysStoppedAnimation<Color>(_amber),
           ),
         ),
+      ),
+    );
+
+    final success = await buy();
+
+    if (!context.mounted) return;
+    Navigator.of(context).pop(); // Dismiss loading overlay
+
+    final languageCode = Localizations.localeOf(context).languageCode;
+    final isSpanish = languageCode == 'es';
+
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isSpanish
+                ? '¡Gracias por hacerte Premium!'
+                : 'Thank you for upgrading to Premium!',
+            style: GoogleFonts.readexPro(),
+          ),
+          backgroundColor: Colors.green,
+        ),
       );
-
-      final success = await buy();
-      
-      if (!context.mounted) return;
-      Navigator.of(context).pop(); // Dismiss loading overlay
-
-      final languageCode = Localizations.localeOf(context).languageCode;
-      final isSpanish = languageCode == 'es';
-
-      if (success) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              isSpanish ? '¡Gracias por hacerte Premium!' : 'Thank you for upgrading to Premium!',
-              style: GoogleFonts.readexPro(),
-            ),
-            backgroundColor: Colors.green,
+      Navigator.of(context).pop(); // Pop paywall screen
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isSpanish
+                ? 'La compra no se pudo completar.'
+                : 'The purchase could not be completed.',
+            style: GoogleFonts.readexPro(),
           ),
-        );
-        Navigator.of(context).pop(); // Pop paywall screen
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              isSpanish ? 'La compra no se pudo completar.' : 'The purchase could not be completed.',
-              style: GoogleFonts.readexPro(),
-            ),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
-  Future<void> _handleRestore(BuildContext context, PremiumProvider provider) async {
+  Future<void> _handleRestore(
+      BuildContext context, PremiumProvider provider) async {
     if (_isProcessingGatedAction) return;
     _isProcessingGatedAction = true;
     try {
@@ -167,7 +183,7 @@ class _PaywallWidgetState extends State<PaywallWidget> {
           canPop: false,
           child: Center(
             child: CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF7C3AED)),
+              valueColor: AlwaysStoppedAnimation<Color>(_amber),
             ),
           ),
         ),
@@ -185,7 +201,9 @@ class _PaywallWidgetState extends State<PaywallWidget> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              isSpanish ? '¡Compras restauradas con éxito!' : 'Purchases restored successfully!',
+              isSpanish
+                  ? '¡Compras restauradas con éxito!'
+                  : 'Purchases restored successfully!',
               style: GoogleFonts.readexPro(),
             ),
             backgroundColor: Colors.green,
@@ -196,7 +214,9 @@ class _PaywallWidgetState extends State<PaywallWidget> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              isSpanish ? 'No se encontraron compras premium anteriores.' : 'No previous premium purchases found.',
+              isSpanish
+                  ? 'No se encontraron compras premium anteriores.'
+                  : 'No previous premium purchases found.',
               style: GoogleFonts.readexPro(),
             ),
             backgroundColor: Colors.orange,
@@ -208,44 +228,30 @@ class _PaywallWidgetState extends State<PaywallWidget> {
     }
   }
 
+  /// Tres portadas de cuentos premium y cuántos cuentos tienen voz y vídeo.
+  static Future<_Catalog> _loadCatalog(String lang) async {
+    final snap =
+        await TalesRecord.collection.where('lang', isEqualTo: lang).get();
+    final tales = snap.docs.map(TalesRecord.fromSnapshot).toList()
+      ..sort((a, b) => b.taleId.compareTo(a.taleId));
+    final covers = tales
+        .where((t) => t.isPremiumTale && t.imageUrl640px.isNotEmpty)
+        .map((t) => t.imageUrl640px)
+        .take(3)
+        .toList();
+    final withVideo = tales.where((t) => t.videoUrl.isNotEmpty).length;
+    return _Catalog(covers: covers, withVideo: withVideo);
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<PremiumProvider>(context);
     final languageCode = Localizations.localeOf(context).languageCode;
     final isSpanish = languageCode == 'es';
+    _catalog ??= _loadCatalog(languageCode);
 
-    final mediaQuery = MediaQuery.of(context);
-    final isWide = mediaQuery.size.width >= 768;
-
-    // Title / Header Texts
-    final headerTitle = isSpanish ? 'Hazte Premium' : 'Upgrade to Premium';
-    final headerSubtitle = isSpanish 
-        ? 'Desbloquea la experiencia completa de Abuela Meraki' 
-        : 'Unlock the full Abuela Meraki experience';
-
-    // Benefits list. Solo lo que la app hace de verdad: nada de "sin anuncios"
-    // (ya no hay publicidad) ni "modo offline" (nunca existio).
-    final List<Map<String, String>> benefits = [
-      {
-        'title': isSpanish ? 'Acceso a todos los cuentos' : 'Access to every story',
-        'desc': isSpanish ? 'Escucha y lee todos los cuentos disponibles, sin límite semanal' : 'Listen and read every available story, with no weekly limit',
-        'icon': 'auto_awesome',
-      },
-      {
-        'title': isSpanish ? 'Apoya a Abuela Meraki' : 'Support Abuela Meraki',
-        'desc': isSpanish ? 'Ayúdanos a crear más cuentos mágicos para niños' : 'Help us create more magical tales for children',
-        'icon': 'favorite',
-      },
-    ];
-
-    // Determine the monthly package. Sin precio real de la tienda no se
-    // inventa ninguno: habia un mock de $1.99 que se pintaba cuando fallaban
-    // las offerings, y eso es exactamente lo que vio App Review mientras el
-    // precio de verdad era otro.
     Package? monthlyPackage;
     Package? annualPackage;
-    String? formattedPrice;
-
     if (provider.offerings != null && provider.offerings!.current != null) {
       monthlyPackage = provider.offerings!.current!.monthly;
       annualPackage = provider.offerings!.current!.annual;
@@ -254,16 +260,9 @@ class _PaywallWidgetState extends State<PaywallWidget> {
     final selectedPackage = _chooseMonthly
         ? (monthlyPackage ?? annualPackage)
         : (annualPackage ?? monthlyPackage);
-    if (monthlyPackage != null) {
-      formattedPrice = monthlyPackage.storeProduct.priceString;
-    }
-
-    final priceText = formattedPrice == null
-        ? null
-        : (isSpanish ? '$formattedPrice / mes' : '$formattedPrice / month');
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0B0914), // Deep premium dark background
+      backgroundColor: _night,
       // Sin AppBar nadie pide el color de los iconos: el fondo es siempre oscuro.
       body: AnnotatedRegion<SystemUiOverlayStyle>(
         value: const SystemUiOverlayStyle(
@@ -271,205 +270,165 @@ class _PaywallWidgetState extends State<PaywallWidget> {
           statusBarIconBrightness: Brightness.light,
         ),
         child: SafeArea(
-        child: Stack(
-          children: [
-            // Background glowing gradient blobs
-            Positioned(
-              top: -100,
-              right: -100,
-              child: Container(
-                width: 300,
-                height: 300,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: const Color(0xFF7C3AED).withOpacity(0.15),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF7C3AED).withOpacity(0.15),
-                      blurRadius: 100,
-                      spreadRadius: 50,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Material(
+                    color: _surface,
+                    shape: const CircleBorder(),
+                    child: IconButton(
+                      tooltip: isSpanish ? 'Cerrar' : 'Close',
+                      icon: const Icon(Icons.close, color: _cream),
+                      onPressed: () => Navigator.of(context).pop(),
                     ),
-                  ],
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: -50,
-              left: -100,
-              child: Container(
-                width: 250,
-                height: 250,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: const Color(0xFF6366F1).withOpacity(0.1),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF6366F1).withOpacity(0.1),
-                      blurRadius: 100,
-                      spreadRadius: 50,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            
-            // Close Button
-            Positioned(
-              top: 16,
-              left: 16,
-              child: ClipOval(
-                child: Material(
-                  color: const Color(0xFF1E1B4B).withOpacity(0.6),
-                  child: IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white),
-                    onPressed: () => Navigator.of(context).pop(),
                   ),
                 ),
               ),
-            ),
-
-            // Main Content
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-              child: Column(
-                children: [
-                  const SizedBox(height: 60), // Space for close button
-                  Expanded(
-                    child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      child: Column(
-                        children: [
-                          // Header
-                          Text(
-                            headerTitle,
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.outfit(
-                              color: Colors.white,
-                              fontSize: isWide ? 38 : 30,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            headerSubtitle,
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.readexPro(
-                              color: const Color(0xFF94A3B8),
-                              fontSize: isWide ? 18 : 15,
-                            ),
-                          ),
-                          const SizedBox(height: 32),
-
-                          // Responsive content block
-                          isWide
-                              ? Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(
-                                      flex: 5,
-                                      child: _buildBenefitsList(benefits),
-                                    ),
-                                    const SizedBox(width: 32),
-                                    Expanded(
-                                      flex: 4,
-                                      child: _buildPurchaseCard(
-                                        context: context,
-                                        provider: provider,
-                                        monthlyPackage: monthlyPackage,
-                                        annualPackage: annualPackage,
-                                        selectedPackage: selectedPackage,
-                                        formattedPrice: formattedPrice,
-                                        priceText: priceText,
-                                        isSpanish: isSpanish,
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              : Column(
-                                  children: [
-                                    _buildBenefitsList(benefits),
-                                    const SizedBox(height: 24),
-                                    _buildPurchaseCard(
-                                      context: context,
-                                      provider: provider,
-                                      monthlyPackage: monthlyPackage,
-                                      annualPackage: annualPackage,
-                                      selectedPackage: selectedPackage,
-                                      formattedPrice: formattedPrice,
-                                      priceText: priceText,
-                                      isSpanish: isSpanish,
-                                    ),
-                                  ],
-                                ),
-                        ],
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 440),
+                      child: FutureBuilder<_Catalog>(
+                        future: _catalog,
+                        builder: (context, snap) {
+                          final catalog = snap.data;
+                          return Column(
+                            children: [
+                              _CoverFan(covers: catalog?.covers ?? const []),
+                              const SizedBox(height: 18),
+                              ..._header(catalog, isSpanish),
+                              const SizedBox(height: 20),
+                              ..._benefits(isSpanish),
+                              const SizedBox(height: 30),
+                              _buildPurchaseCard(
+                                context: context,
+                                provider: provider,
+                                monthlyPackage: monthlyPackage,
+                                annualPackage: annualPackage,
+                                selectedPackage: selectedPackage,
+                                isSpanish: isSpanish,
+                              ),
+                            ],
+                          );
+                        },
                       ),
                     ),
                   ),
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      )),
+      ),
     );
   }
 
-  Widget _buildBenefitsList(List<Map<String, String>> benefits) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: benefits.map((benefit) {
-        IconData iconData = Icons.star;
-        if (benefit['icon'] == 'favorite') iconData = Icons.favorite;
-        if (benefit['icon'] == 'auto_awesome') iconData = Icons.auto_awesome;
+  List<Widget> _header(_Catalog? catalog, bool isSpanish) {
+    final n = catalog?.withVideo ?? 0;
+    final subtitle = isSpanish
+        ? (n > 0
+            ? '$n cuentos con voz narrada e ilustraciones que se mueven despacio.'
+            : 'Cuentos originales con voz narrada e ilustraciones que se mueven despacio.')
+        : (n > 0
+            ? '$n tales with a narrated voice and gently moving illustrations.'
+            : 'Original tales with a narrated voice and gently moving illustrations.');
+    return [
+      Text(
+        isSpanish
+            ? 'Todos los cuentos, todas las noches'
+            : 'Every tale, every night',
+        textAlign: TextAlign.center,
+        style: GoogleFonts.fraunces(
+          color: _cream,
+          fontSize: 28,
+          height: 1.15,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      const SizedBox(height: 8),
+      Text(
+        subtitle,
+        textAlign: TextAlign.center,
+        style: GoogleFonts.nunito(color: _soft, fontSize: 15, height: 1.5),
+      ),
+    ];
+  }
 
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 20.0),
+  // Solo lo que la app hace de verdad: nada de "sin anuncios" (la app entera
+  // ya no tiene publicidad) ni "modo offline" (nunca existio).
+  List<Widget> _benefits(bool isSpanish) {
+    final items = [
+      (
+        Icons.menu_book_outlined,
+        isSpanish ? 'Sin límite semanal' : 'No weekly limit',
+        isSpanish
+            ? 'Abre todos los que quieras, cada noche.'
+            : 'Open as many as you like, every night.',
+      ),
+      (
+        Icons.auto_awesome_outlined,
+        isSpanish ? 'Un cuento nuevo cada jueves' : 'A new tale every Thursday',
+        isSpanish
+            ? 'La colección sigue creciendo.'
+            : 'The collection keeps growing.',
+      ),
+      (
+        Icons.bedtime_outlined,
+        isSpanish
+            ? 'Cuentos seguidos hasta que se duerma'
+            : 'Tales back to back until they fall asleep',
+        isSpanish
+            ? 'Elige 30 minutos, 1 hora o 2 horas.'
+            : 'Choose 30 minutes, 1 hour or 2 hours.',
+      ),
+    ];
+    return [
+      for (final (icon, title, desc) in items)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 14),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFF1E1B4B).withOpacity(0.8),
-                  border: Border.all(color: const Color(0xFF4338CA).withOpacity(0.6)),
+                  color: _amber.withValues(alpha: 0.12),
                 ),
-                child: Icon(
-                  iconData,
-                  color: const Color(0xFF818CF8),
-                  size: 24,
-                ),
+                child: Icon(icon, color: _amber, size: 20),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      benefit['title'] ?? '',
-                      style: GoogleFonts.outfit(
-                        color: Colors.white,
+                      title,
+                      style: GoogleFonts.nunito(
+                        color: _cream,
                         fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                        height: 1.3,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 4),
                     Text(
-                      benefit['desc'] ?? '',
-                      style: GoogleFonts.readexPro(
-                        color: const Color(0xFF94A3B8),
-                        fontSize: 13,
-                      ),
+                      desc,
+                      style: GoogleFonts.nunito(
+                          color: _muted, fontSize: 14, height: 1.4),
                     ),
                   ],
                 ),
               ),
             ],
           ),
-        );
-      }).toList(),
-    );
+        ),
+    ];
   }
 
   Widget _buildPurchaseCard({
@@ -478,48 +437,39 @@ class _PaywallWidgetState extends State<PaywallWidget> {
     required Package? monthlyPackage,
     required Package? annualPackage,
     required Package? selectedPackage,
-    required String? formattedPrice,
-    required String? priceText,
     required bool isSpanish,
   }) {
-    final store =
-        defaultTargetPlatform == TargetPlatform.android ? 'Google Play' : 'Apple';
+    final store = defaultTargetPlatform == TargetPlatform.android
+        ? 'Google Play'
+        : 'Apple';
     if (provider.isPremium) {
       return Container(
+        width: double.infinity,
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          color: const Color(0xFF1E1B4B).withOpacity(0.4),
-          border: Border.all(color: const Color(0xFF22C55E).withOpacity(0.5)),
+          borderRadius: BorderRadius.circular(16),
+          color: _surface,
+          border: Border.all(color: _amber, width: 2),
         ),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.check_circle_outline,
-              color: Color(0xFF22C55E),
-              size: 48,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              isSpanish ? '¡Ya eres miembro Premium!' : 'You are already a Premium member!',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
+            const Icon(Icons.check_circle_outline, color: _amber, size: 44),
+            const SizedBox(height: 12),
             Text(
               isSpanish
-                  ? 'Disfruta de todos los beneficios premium en tu dispositivo.'
-                  : 'Enjoy all premium features on your device.',
+                  ? '¡Ya eres miembro Premium!'
+                  : 'You are already a Premium member!',
               textAlign: TextAlign.center,
-              style: GoogleFonts.readexPro(
-                color: const Color(0xFF94A3B8),
-                fontSize: 14,
-              ),
+              style: GoogleFonts.fraunces(
+                  color: _cream, fontSize: 20, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              isSpanish
+                  ? 'Disfruta de todos los cuentos en este dispositivo.'
+                  : 'Enjoy every tale on this device.',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.nunito(color: _soft, fontSize: 14),
             ),
           ],
         ),
@@ -527,238 +477,178 @@ class _PaywallWidgetState extends State<PaywallWidget> {
     }
 
     if (provider.isLoadingOfferings) {
-      return Container(
+      return const SizedBox(
         height: 200,
-        alignment: Alignment.center,
-        child: const CircularProgressIndicator(
-          valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF7C3AED)),
+        child: Center(
+          child: CircularProgressIndicator(
+            valueColor: AlwaysStoppedAnimation<Color>(_amber),
+          ),
         ),
       );
     }
 
     final isPreviewOnly = kIsWeb || selectedPackage == null;
-    final isAnnual = selectedPackage != null && selectedPackage == annualPackage;
-    final trialDays = selectedPackage == null ? null : provider.trialDaysFor(selectedPackage);
-    final planPrice = selectedPackage == null
-        ? ''
-        : isSpanish
-            ? '${selectedPackage.storeProduct.priceString} / ${isAnnual ? 'año' : 'mes'}'
-            : '${selectedPackage.storeProduct.priceString} / ${isAnnual ? 'year' : 'month'}';
+    final isAnnual =
+        selectedPackage != null && selectedPackage == annualPackage;
+    final trialDays =
+        selectedPackage == null ? null : provider.trialDaysFor(selectedPackage);
+    final price = selectedPackage?.storeProduct.priceString ?? '';
+    final planPrice = isSpanish
+        ? '$price al ${isAnnual ? 'año' : 'mes'}'
+        : '$price a ${isAnnual ? 'year' : 'month'}';
     // Guideline 3.1.2: si hay prueba, decir cuánto dura y qué se cobra después.
     final trialLegal = trialDays == null
         ? ''
         : isSpanish
             ? 'Incluye una prueba gratuita de $trialDays días: si no la cancelas antes de que termine, se cobrará $planPrice. '
             : 'Includes a $trialDays-day free trial: unless you cancel before it ends, you will be charged $planPrice. ';
+    final ctaText = trialDays != null
+        ? (isSpanish
+            ? 'Empezar $trialDays días gratis'
+            : 'Try $trialDays days free')
+        : (isSpanish ? 'Hazte Premium' : 'Go Premium');
+    final priceLine = selectedPackage == null
+        ? null
+        : trialDays != null
+            ? (isSpanish
+                ? 'Gratis $trialDays días. Después, $planPrice. Cancela cuando quieras.'
+                : 'Free for $trialDays days, then $planPrice. Cancel anytime.')
+            : (isSpanish
+                ? '$planPrice. Cancela cuando quieras.'
+                : '$planPrice. Cancel anytime.');
+    final annualCard = annualPackage == null
+        ? null
+        : _buildPlanCard(
+            selected: isAnnual,
+            onTap: () => setState(() => _chooseMonthly = false),
+            title: isSpanish ? 'Anual' : 'Yearly',
+            price: annualPackage.storeProduct.priceString,
+            unit: isSpanish ? 'al año' : 'a year',
+            detail: annualPackage.storeProduct.pricePerMonthString == null
+                ? null
+                : (isSpanish
+                    ? 'Sale a ${annualPackage.storeProduct.pricePerMonthString} al mes'
+                    : 'Just ${annualPackage.storeProduct.pricePerMonthString} a month'),
+            badge: _savingsBadge(monthlyPackage, annualPackage, isSpanish),
+          );
+    final monthlyCard = monthlyPackage == null
+        ? null
+        : _buildPlanCard(
+            selected: !isAnnual,
+            onTap: () => setState(() => _chooseMonthly = true),
+            title: isSpanish ? 'Mensual' : 'Monthly',
+            price: monthlyPackage.storeProduct.priceString,
+            unit: isSpanish ? 'al mes' : 'a month',
+          );
 
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        color: const Color(0xFF1E1B4B).withOpacity(0.4),
-        border: Border.all(color: const Color(0xFF4338CA).withOpacity(0.8)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Crown design
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                colors: [Color(0xFF7C3AED), Color(0xFFC7D2FE)],
-              ),
-            ),
-            child: const Icon(
-              Icons.workspace_premium,
-              color: Colors.white,
-              size: 32,
+    return Column(
+      children: [
+        if (annualCard != null || monthlyCard != null)
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (annualCard != null) Expanded(child: annualCard),
+                if (annualCard != null && monthlyCard != null)
+                  const SizedBox(width: 12),
+                if (monthlyCard != null) Expanded(child: monthlyCard),
+              ],
             ),
           ),
-          const SizedBox(height: 16),
-          
-          // Package details
-          if (annualPackage == null) ...[
-            Text(
-              isSpanish ? 'Suscripción Mensual' : 'Monthly Subscription',
-              style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            if (priceText != null)
-              Text(
-                priceText,
-                style: GoogleFonts.outfit(
-                  color: const Color(0xFF818CF8),
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-          ] else ...[
-            _buildPlanCard(
-              selected: isAnnual,
-              onTap: () => setState(() => _chooseMonthly = false),
-              title: isSpanish ? 'Anual' : 'Yearly',
-              price: isSpanish
-                  ? '${annualPackage.storeProduct.priceString} / año'
-                  : '${annualPackage.storeProduct.priceString} / year',
-              detail: annualPackage.storeProduct.pricePerMonthString == null
-                  ? null
+        const SizedBox(height: 20),
+        if (isPreviewOnly)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16.0),
+            child: Text(
+              kIsWeb
+                  ? (isSpanish
+                      ? 'Nota: Las compras en la aplicación no están soportadas en Web. Mostrando vista previa.'
+                      : 'Note: In-app purchases are not supported on Web. Showing preview.')
                   : (isSpanish
-                      ? 'Solo ${annualPackage.storeProduct.pricePerMonthString} al mes'
-                      : 'Only ${annualPackage.storeProduct.pricePerMonthString} a month'),
-              badge: _savingsBadge(monthlyPackage, annualPackage, isSpanish),
+                      ? 'No se pudieron cargar los precios actualizados. Por favor, comprueba tu conexión.'
+                      : 'Failed to load live store prices. Please check your connection.'),
+              textAlign: TextAlign.center,
+              style: GoogleFonts.nunito(color: _amber, fontSize: 13),
             ),
-            if (monthlyPackage != null) ...[
-              const SizedBox(height: 12),
-              _buildPlanCard(
-                selected: !isAnnual,
-                onTap: () => setState(() => _chooseMonthly = true),
-                title: isSpanish ? 'Mensual' : 'Monthly',
-                price: isSpanish
-                    ? '${monthlyPackage.storeProduct.priceString} / mes'
-                    : '${monthlyPackage.storeProduct.priceString} / month',
-              ),
-            ],
-          ],
-          const SizedBox(height: 16),
-
-          if (isPreviewOnly && kIsWeb)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16.0),
+          ),
+        SizedBox(
+          width: double.infinity,
+          height: 56,
+          child: FilledButton(
+            onPressed: isPreviewOnly
+                ? null
+                : () => _handlePurchase(context, provider, selectedPackage),
+            style: FilledButton.styleFrom(
+              backgroundColor: _amber,
+              foregroundColor: _ink,
+              disabledBackgroundColor: _surface,
+              disabledForegroundColor: _muted,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
+              textStyle:
+                  GoogleFonts.nunito(fontSize: 17, fontWeight: FontWeight.w800),
+            ),
+            child: Text(ctaText),
+          ),
+        ),
+        if (priceLine != null) ...[
+          const SizedBox(height: 10),
+          Text(
+            priceLine,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.nunito(color: _soft, fontSize: 13, height: 1.45),
+          ),
+        ],
+        const SizedBox(height: 4),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          children: [
+            TextButton(
+              onPressed:
+                  isPreviewOnly ? null : () => _handleCode(context, provider),
               child: Text(
-                isSpanish
-                    ? 'Nota: Las compras en la aplicación no están soportadas en Web. Mostrando vista previa.'
-                    : 'Note: In-app purchases are not supported on Web. Showing preview.',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.readexPro(
-                  color: const Color(0xFFF59E0B),
-                  fontSize: 12,
+                isSpanish ? '¿Tienes un código?' : 'Have a code?',
+                style: GoogleFonts.nunito(
+                  color: isPreviewOnly ? _muted : _amber,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
                 ),
               ),
             ),
-
-          if (isPreviewOnly && !kIsWeb)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16.0),
+            TextButton(
+              onPressed: isPreviewOnly
+                  ? null
+                  : () => _handleRestore(context, provider),
               child: Text(
-                isSpanish
-                    ? 'No se pudieron cargar los precios actualizados. Por favor, comprueba tu conexión.'
-                    : 'Failed to load live store prices. Please check your connection.',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.readexPro(
-                  color: const Color(0xFFEF4444),
-                  fontSize: 12,
-                ),
-              ),
-            ),
-
-          if (trialDays != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Text(
-                isSpanish
-                    ? '$trialDays días gratis, después $planPrice'
-                    : '$trialDays days free, then $planPrice',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.readexPro(
-                  color: const Color(0xFF34D399),
+                isSpanish ? 'Restaurar compras' : 'Restore purchases',
+                style: GoogleFonts.nunito(
+                  color: isPreviewOnly ? _muted : _cream,
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
                 ),
               ),
             ),
-
-          // Purchase Button
-          InkWell(
-            onTap: isPreviewOnly
-                ? null
-                : () => _handlePurchase(context, provider, selectedPackage),
-            borderRadius: BorderRadius.circular(14),
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                gradient: isPreviewOnly
-                    ? null
-                    : const LinearGradient(
-                        colors: [Color(0xFF7C3AED), Color(0xFF6366F1)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                color: isPreviewOnly ? Colors.grey.withOpacity(0.2) : null,
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                isSpanish ? 'Obtener Premium' : 'Get Premium',
-                style: GoogleFonts.outfit(
-                  color: isPreviewOnly ? Colors.white38 : Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-
-          TextButton(
-            onPressed: isPreviewOnly ? null : () => _handleCode(context, provider),
-            child: Text(
-              isSpanish ? '¿Tienes un código?' : 'Have a code?',
-              style: GoogleFonts.readexPro(
-                color: isPreviewOnly ? Colors.white38 : Colors.white,
-                fontWeight: FontWeight.w600,
-                fontSize: 14,
-              ),
-            ),
-          ),
-
-          // Restore Purchases Button
-          TextButton(
-            onPressed: isPreviewOnly
-                ? null
-                : () => _handleRestore(context, provider),
-            child: Text(
-              isSpanish ? 'Restaurar Compras' : 'Restore Purchases',
-              style: GoogleFonts.readexPro(
-                color: isPreviewOnly ? Colors.white38 : const Color(0xFFC7D2FE),
-                fontWeight: FontWeight.w500,
-                fontSize: 14,
-              ),
-            ),
-          ),
-
-          // Guideline 3.1.2(c): duracion, renovacion y enlaces legales tienen
-          // que estar en el propio flujo de compra, no solo en la ficha.
-          const Divider(height: 32, color: Color(0xFF312E81)),
-          Text(
-            trialLegal +
-            (isAnnual
-                ? (isSpanish
-                    ? 'Suscripción anual de renovación automática. El pago se carga a tu cuenta de $store al confirmar la compra y se renueva cada año al mismo precio salvo que la canceles al menos 24 horas antes de que termine el periodo en curso. Puedes gestionarla o cancelarla en los ajustes de tu cuenta.'
-                    : 'Auto-renewing yearly subscription. Payment is charged to your $store account at confirmation of purchase and renews every year at the same price unless you cancel at least 24 hours before the end of the current period. You can manage or cancel it in your account settings.')
-                : isSpanish
-                ? 'Suscripción mensual de renovación automática. El pago se carga a tu cuenta de $store al confirmar la compra y se renueva cada mes al mismo precio salvo que la canceles al menos 24 horas antes de que termine el periodo en curso. Puedes gestionarla o cancelarla en los ajustes de tu cuenta.'
-                : 'Auto-renewing monthly subscription. Payment is charged to your $store account at confirmation of purchase and renews every month at the same price unless you cancel at least 24 hours before the end of the current period. You can manage or cancel it in your account settings.'),
-            textAlign: TextAlign.center,
-            style: GoogleFonts.readexPro(
-              color: const Color(0xFF94A3B8),
-              fontSize: 11,
-              height: 1.5,
-            ),
-          ),
-          const SizedBox(height: 12),
-          SubscriptionLegalLinks(
-            isSpanish: isSpanish,
-            color: const Color(0xFFC7D2FE),
-          ),
-        ],
-      ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        // Guideline 3.1.2(c): duracion, renovacion y enlaces legales tienen
+        // que estar en el propio flujo de compra, no solo en la ficha.
+        Text(
+          trialLegal +
+              (isAnnual
+                  ? (isSpanish
+                      ? 'Suscripción anual de renovación automática. El pago se carga a tu cuenta de $store al confirmar la compra y se renueva cada año al mismo precio salvo que la canceles al menos 24 horas antes de que termine el periodo en curso. Puedes gestionarla o cancelarla en los ajustes de tu cuenta.'
+                      : 'Auto-renewing yearly subscription. Payment is charged to your $store account at confirmation of purchase and renews every year at the same price unless you cancel at least 24 hours before the end of the current period. You can manage or cancel it in your account settings.')
+                  : isSpanish
+                      ? 'Suscripción mensual de renovación automática. El pago se carga a tu cuenta de $store al confirmar la compra y se renueva cada mes al mismo precio salvo que la canceles al menos 24 horas antes de que termine el periodo en curso. Puedes gestionarla o cancelarla en los ajustes de tu cuenta.'
+                      : 'Auto-renewing monthly subscription. Payment is charged to your $store account at confirmation of purchase and renews every month at the same price unless you cancel at least 24 hours before the end of the current period. You can manage or cancel it in your account settings.'),
+          textAlign: TextAlign.center,
+          style: GoogleFonts.nunito(color: _legal, fontSize: 11, height: 1.5),
+        ),
+        const SizedBox(height: 12),
+        SubscriptionLegalLinks(isSpanish: isSpanish, color: _soft),
+      ],
     );
   }
 
@@ -777,85 +667,180 @@ class _PaywallWidgetState extends State<PaywallWidget> {
     required VoidCallback onTap,
     required String title,
     required String price,
+    required String unit,
     String? detail,
     String? badge,
   }) {
     return Semantics(
       selected: selected,
       button: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            color: selected ? const Color(0xFF4338CA).withValues(alpha: 0.25) : null,
-            border: Border.all(
-              color: selected ? const Color(0xFF818CF8) : const Color(0xFF312E81),
-              width: selected ? 2 : 1,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Material(
+            color: selected ? _amber.withValues(alpha: 0.10) : _surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(color: selected ? _amber : _border, width: 2),
             ),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                selected ? Icons.radio_button_checked : Icons.radio_button_off,
-                color: const Color(0xFF818CF8),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(16),
+              child: Container(
+                width: double.infinity,
+                constraints: const BoxConstraints(minHeight: 104),
+                padding: const EdgeInsets.fromLTRB(14, 18, 14, 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 8,
-                      children: [
-                        Text(
-                          title,
-                          style: GoogleFonts.outfit(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        if (badge != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
-                              color: const Color(0xFF7C3AED),
-                            ),
-                            child: Text(
-                              badge,
-                              style: GoogleFonts.readexPro(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
                     Text(
-                      price,
-                      style: GoogleFonts.outfit(
-                        color: const Color(0xFF818CF8),
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      title,
+                      style: GoogleFonts.nunito(
+                          color: _soft,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700),
+                    ),
+                    Text.rich(
+                      TextSpan(children: [
+                        TextSpan(
+                          text: '$price ',
+                          style: GoogleFonts.fraunces(
+                              color: _cream,
+                              fontSize: 24,
+                              height: 1.2,
+                              fontWeight: FontWeight.w700),
+                        ),
+                        TextSpan(
+                          text: unit,
+                          style: GoogleFonts.nunito(
+                              color: _muted,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600),
+                        ),
+                      ]),
                     ),
                     if (detail != null)
                       Text(
                         detail,
-                        style: GoogleFonts.readexPro(
-                          color: const Color(0xFF94A3B8),
-                          fontSize: 12,
-                        ),
+                        style: GoogleFonts.nunito(
+                            color: _amber,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700),
                       ),
                   ],
+                ),
+              ),
+            ),
+          ),
+          if (badge != null)
+            Positioned(
+              top: -11,
+              left: 12,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: _amber,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  badge,
+                  style: GoogleFonts.nunito(
+                    color: _ink,
+                    fontSize: 11,
+                    letterSpacing: 0.6,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+// Colores de la marca en modo noche (los mismos que el tema oscuro de la app).
+const _night = Color(0xFF121814);
+const _surface = Color(0xFF1C2620);
+const _border = Color(0xFF2E3B33);
+const _cream = Color(0xFFF3EDE0);
+const _soft = Color(0xFFC9D3CA);
+const _muted = Color(0xFFAAB8AC);
+const _legal = Color(0xFF8E9A90);
+const _amber = Color(0xFFE8A33D);
+const _ink = Color(0xFF1A1408);
+
+class _Catalog {
+  const _Catalog({required this.covers, required this.withVideo});
+  final List<String> covers;
+  final int withVideo;
+}
+
+/// Tres portadas en abanico; mientras cargan se ven sus huecos.
+class _CoverFan extends StatelessWidget {
+  const _CoverFan({required this.covers});
+  final List<String> covers;
+
+  Widget _cover(int i, double w, double h, double r) {
+    final url = i < covers.length ? covers[i] : null;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(r),
+      child: SizedBox(
+        width: w,
+        height: h,
+        child: url == null
+            ? const ColoredBox(color: _surface)
+            : CachedNetworkImage(
+                imageUrl: url,
+                fit: BoxFit.cover,
+                placeholder: (_, __) => const ColoredBox(color: _surface),
+                errorWidget: (_, __, ___) => const ColoredBox(color: _surface),
+              ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // En móviles estrechos el abanico se encoge entero en vez de descolocarse.
+    return ExcludeSemantics(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: SizedBox(
+          height: 136,
+          width: 330,
+          child: Stack(
+            children: [
+              Positioned(
+                left: 0,
+                top: 18,
+                child: Transform.rotate(
+                  angle: -0.12,
+                  child: Opacity(opacity: 0.85, child: _cover(1, 150, 112, 14)),
+                ),
+              ),
+              Positioned(
+                right: 0,
+                top: 18,
+                child: Transform.rotate(
+                  angle: 0.12,
+                  child: Opacity(opacity: 0.85, child: _cover(2, 150, 112, 14)),
+                ),
+              ),
+              Positioned(
+                left: 77,
+                top: 0,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: const [
+                      BoxShadow(
+                          color: Color(0x80000000),
+                          blurRadius: 30,
+                          offset: Offset(0, 12)),
+                    ],
+                  ),
+                  child: _cover(0, 176, 132, 16),
                 ),
               ),
             ],

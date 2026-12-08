@@ -74,7 +74,8 @@ final _monthly = _pkg(r'$rc_monthly', PackageType.monthly, 3.99, '3,99 €');
 final _annual = _pkg(r'$rc_annual', PackageType.annual, 29.99, '29,99 €',
     perMonth: '2,50 €');
 
-Offerings _offerings({Package? monthly, Package? annual}) => Offerings({}, current: Offering(
+Offerings _offerings({Package? monthly, Package? annual}) => Offerings({},
+    current: Offering(
       'default',
       '',
       const {},
@@ -110,7 +111,7 @@ Future<MockPremiumProvider> _pumpWith(
   return provider;
 }
 
-Future<void> _buy(WidgetTester tester) => _gate(tester, 'Obtener Premium');
+Future<void> _buy(WidgetTester tester) => _gate(tester, 'Hazte Premium');
 
 Future<void> _gate(WidgetTester tester, String boton) async {
   await tester.tap(find.text(boton));
@@ -128,8 +129,8 @@ Future<void> _gate(WidgetTester tester, String boton) async {
 void main() {
   testWidgets('anual marcado por defecto', (tester) async {
     await _pump(tester, monthly: _monthly, annual: _annual);
-    expect(find.text('29,99 € / año'), findsOneWidget);
-    expect(find.text('Solo 2,50 € al mes'), findsOneWidget);
+    expect(find.text('29,99 € al año', findRichText: true), findsOneWidget);
+    expect(find.text('Sale a 2,50 € al mes'), findsOneWidget);
     expect(find.text('AHORRA 37 %'), findsOneWidget);
     expect(find.textContaining('se renueva cada año'), findsOneWidget);
   });
@@ -138,10 +139,10 @@ void main() {
     final h = tester.ensureSemantics();
     await _pump(tester, monthly: _monthly, annual: _annual);
     bool elegido(String t) => tester
-        .getSemantics(find.text(t))
+        .getSemantics(find.text(t, findRichText: true))
         .hasFlag(SemanticsFlag.isSelected);
-    expect(elegido('29,99 € / año'), isTrue);
-    expect(elegido('3,99 € / mes'), isFalse);
+    expect(elegido('29,99 € al año'), isTrue);
+    expect(elegido('3,99 € al mes'), isFalse);
     h.dispose();
   });
 
@@ -165,9 +166,9 @@ void main() {
     expect(p.purchased, _monthly);
   });
 
-  testWidgets('sin plan anual, como hoy', (tester) async {
+  testWidgets('sin plan anual, solo el mensual', (tester) async {
     await _pump(tester, monthly: _monthly);
-    expect(find.text('Suscripción Mensual'), findsOneWidget);
+    expect(find.text('Mensual'), findsOneWidget);
     expect(find.text('Anual'), findsNothing);
   });
 
@@ -177,21 +178,40 @@ void main() {
     expect(find.textContaining('AHORRA'), findsNothing);
   });
 
-  testWidgets('prueba gratis: se anuncia y el texto legal la explica', (tester) async {
-    final p = MockPremiumProvider(_offerings(monthly: _monthly, annual: _annual));
+  testWidgets('prueba gratis: se anuncia y el texto legal la explica',
+      (tester) async {
+    final p =
+        MockPremiumProvider(_offerings(monthly: _monthly, annual: _annual));
     p.trialDays[_annual] = 7;
     await _pumpWith(tester, p);
-    expect(find.text('7 días gratis, después 29,99 € / año'), findsOneWidget);
+    expect(find.text('Empezar 7 días gratis'), findsOneWidget);
+    expect(
+        find.text(
+            'Gratis 7 días. Después, 29,99 € al año. Cancela cuando quieras.'),
+        findsOneWidget);
     expect(find.textContaining('prueba gratuita de 7 días'), findsOneWidget);
     await tester.tap(find.text('Mensual'));
     await tester.pump();
     expect(find.textContaining('días gratis'), findsNothing);
   });
 
+  testWidgets('cabe en un móvil pequeño sin desbordarse', (tester) async {
+    final p =
+        MockPremiumProvider(_offerings(monthly: _monthly, annual: _annual));
+    p.trialDays[_annual] = 7;
+    await _pumpWith(tester, p);
+    tester.view.physicalSize = const Size(320, 568);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Empezar 7 días gratis'), findsOneWidget);
+  });
+
   group('¿Tienes un código?', () {
     tearDown(() => debugDefaultTargetPlatformOverride = null);
 
-    testWidgets('en iPhone abre la ventana de Apple tras la pregunta para adultos', (tester) async {
+    testWidgets(
+        'en iPhone abre la ventana de Apple tras la pregunta para adultos',
+        (tester) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       final p = await _pump(tester, monthly: _monthly, annual: _annual);
       await _gate(tester, '¿Tienes un código?');
@@ -202,8 +222,20 @@ void main() {
     testWidgets('en Android un código válido compra su oferta', (tester) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       final p = await _pump(tester, monthly: _monthly, annual: _annual);
-      p.codeOption = const SubscriptionOption('mensual-base:codigo-un-mes-gratis', 'x', 'x',
-          [], [], false, null, false, null, null, null, null, null);
+      p.codeOption = const SubscriptionOption(
+          'mensual-base:codigo-un-mes-gratis',
+          'x',
+          'x',
+          [],
+          [],
+          false,
+          null,
+          false,
+          null,
+          null,
+          null,
+          null,
+          null);
       await _gate(tester, '¿Tienes un código?');
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'abuela');
