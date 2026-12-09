@@ -1,7 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
+import 'analytics_service.dart';
 import 'plan_pricing.dart';
 import 'revenuecat_config.dart';
 
@@ -143,14 +145,27 @@ class PremiumProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> purchasePackage(Package package) async {
+  Future<bool> purchasePackage(Package package) =>
+      _buy(package.packageType.name, () => _purchases.purchasePackage(package));
+
+  /// Compra y apunta en la analítica el intento y su resultado.
+  Future<bool> _buy(String plan, Future<CustomerInfo> Function() buy) async {
     if (kIsWeb) return false;
+    AnalyticsService.log('purchase_start', {'plan': plan});
     try {
-      final customerInfo = await _purchases.purchasePackage(package);
+      final customerInfo = await buy();
       await _updateWithCustomerInfo(customerInfo);
-      return customerInfo.entitlements.all[RevenueCatConfig.entitlementId]?.isActive ?? false;
+      final ok = customerInfo.entitlements.all[RevenueCatConfig.entitlementId]?.isActive ?? false;
+      AnalyticsService.log(ok ? 'purchase_ok' : 'purchase_fail', {'plan': plan});
+      return ok;
     } catch (e) {
       debugPrint("Purchase failed: $e");
+      AnalyticsService.log('purchase_fail', {
+        'plan': plan,
+        'cancel': e is PlatformException &&
+            PurchasesErrorHelper.getErrorCode(e) ==
+                PurchasesErrorCode.purchaseCancelledError,
+      });
       return false;
     }
   }
@@ -189,15 +204,6 @@ class PremiumProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> purchaseOption(SubscriptionOption option) async {
-    if (kIsWeb) return false;
-    try {
-      final customerInfo = await _purchases.purchaseOption(option);
-      await _updateWithCustomerInfo(customerInfo);
-      return customerInfo.entitlements.all[RevenueCatConfig.entitlementId]?.isActive ?? false;
-    } catch (e) {
-      debugPrint("Purchase failed: $e");
-      return false;
-    }
-  }
+  Future<bool> purchaseOption(SubscriptionOption option) =>
+      _buy('codigo', () => _purchases.purchaseOption(option));
 }
