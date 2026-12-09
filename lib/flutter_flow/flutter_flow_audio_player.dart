@@ -16,8 +16,10 @@
  * The source code used herein has been modified and added to.
  */
 
+import 'dart:async';
 import 'dart:math' as math;
 import '/components/speed_selector.dart';
+import '/services/analytics_service.dart';
 import 'package:assets_audio_player/assets_audio_player.dart';
 import 'package:flutter/material.dart';
 
@@ -38,6 +40,7 @@ class FlutterFlowAudioPlayer extends StatefulWidget {
     required this.elevation,
     this.pauseOnNavigate = true,
     required this.playInBackground,
+    this.taleId,
   }) : super(key: key);
 
   final Audio audio;
@@ -51,6 +54,9 @@ class FlutterFlowAudioPlayer extends StatefulWidget {
   final bool pauseOnNavigate;
   final PlayInBackground playInBackground;
 
+  /// Para la analítica: con él se apunta la primera reproducción.
+  final int? taleId;
+
   @override
   _FlutterFlowAudioPlayerState createState() => _FlutterFlowAudioPlayerState();
 }
@@ -60,6 +66,8 @@ class _FlutterFlowAudioPlayerState extends State<FlutterFlowAudioPlayer>
   AssetsAudioPlayer? _assetsAudioPlayer;
   bool _subscribedRoute = false;
   double _speed = 1.0;
+  bool _playLogged = false;
+  StreamSubscription<Playing>? _finished;
 
   void _setSpeed(double speed) {
     setState(() => _speed = speed);
@@ -69,6 +77,11 @@ class _FlutterFlowAudioPlayerState extends State<FlutterFlowAudioPlayer>
   Future<void> _playOrPause() async {
     final player = _assetsAudioPlayer!;
     final wasPlaying = player.isPlaying.value;
+    final id = widget.taleId;
+    if (!wasPlaying && !_playLogged && id != null) {
+      _playLogged = true;
+      AnalyticsService.log('audio_play', {'id': id});
+    }
     try {
       await player.playOrPause();
     } catch (_) {
@@ -88,6 +101,12 @@ class _FlutterFlowAudioPlayerState extends State<FlutterFlowAudioPlayer>
   void initState() {
     super.initState();
     openPlayer();
+    _finished = _assetsAudioPlayer!.playlistAudioFinished.listen((_) {
+      final id = widget.taleId;
+      if (mounted && id != null) {
+        AnalyticsService.log('tale_finish', {'id': id, 'media': 'audio'});
+      }
+    });
   }
 
   Future openPlayer() async {
@@ -111,6 +130,7 @@ class _FlutterFlowAudioPlayerState extends State<FlutterFlowAudioPlayer>
     if (_subscribedRoute) {
       routeObserver.unsubscribe(this);
     }
+    _finished?.cancel();
     _assetsAudioPlayer?.dispose();
     super.dispose();
   }

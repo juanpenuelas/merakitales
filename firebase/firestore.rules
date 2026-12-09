@@ -38,5 +38,32 @@ service cloud.firestore {
       allow read: if true;
       allow write: if request.auth.uid == "N5sv9GubvwOvapwv72nwrhWzBtK2";
     }
+
+    // Analitica anonima de la app (lib/services/analytics_service.dart):
+    // solo se crean eventos con forma fija; nadie los lee ni los cambia desde
+    // fuera (se leen con el Admin SDK, firebase/functions/analitica.js).
+    match /eventos/{evento} {
+      allow create: if eventoValido(request.resource.data);
+      allow read, update, delete: if false;
+    }
+
+    function eventoValido(e) {
+      return e.keys().hasOnly(['n', 't', 'p', 'l', 'd', 'x'])
+        && e.keys().hasAll(['n', 't', 'p', 'l', 'd', 'x'])
+        && e.n is string && e.n.matches('[a-z_]{1,30}')
+        && e.t == request.time
+        && e.p in ['ios', 'android']
+        && e.l is string && e.l.size() <= 8
+        && e.d is int && e.d >= 0 && e.d <= 9999
+        && e.x is map
+        && e.x.keys().hasOnly(['id', 'pt', 'pu', 'src', 'plan', 'cancel', 'media'])
+        && e.x.get('id', 0) is int
+        && e.x.get('pt', false) is bool
+        && e.x.get('pu', false) is bool
+        && e.x.get('cancel', false) is bool
+        && e.x.get('src', '') is string && e.x.get('src', '').size() <= 80
+        && e.x.get('plan', '') is string && e.x.get('plan', '').size() <= 80
+        && e.x.get('media', '') is string && e.x.get('media', '').size() <= 80;
+    }
   }
 }

@@ -10,7 +10,10 @@ import 'package:merakitales/components/subscription_legal_links.dart';
 import 'package:merakitales/pages/paywall_widget.dart';
 
 class SubscriptionPageWidget extends StatelessWidget {
-  const SubscriptionPageWidget({super.key});
+  const SubscriptionPageWidget({super.key, this.source = ''});
+
+  /// Desde dónde se abre, para la analítica del paywall.
+  final String source;
 
   String? _formatDate(String? isoDate) {
     if (isoDate == null) return null;
@@ -47,7 +50,7 @@ class SubscriptionPageWidget extends StatelessWidget {
     // dialogo de carga quedaba huerfano girando para siempre. El paywall se
     // cierra solo al terminar.
     if (!context.read<PremiumProvider>().isPremium) {
-      return const PaywallWidget();
+      return PaywallWidget(source: source);
     }
 
     final isSpanish = Localizations.localeOf(context).languageCode == 'es';

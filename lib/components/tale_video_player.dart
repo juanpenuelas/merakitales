@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
 import '/components/speed_selector.dart';
+import '/services/analytics_service.dart';
 import '/flutter_flow/flutter_flow_audio_player.dart'
     show PositionSeekWidget, durationToString;
 import '/flutter_flow/flutter_flow_util.dart' show routeObserver;
@@ -24,12 +25,16 @@ class TaleVideoPlayer extends StatefulWidget {
     required this.posterUrl,
     required this.isSpanish,
     this.createController = networkVideoController,
+    this.taleId,
   });
 
   final String url;
   final String posterUrl;
   final bool isSpanish;
   final VideoPlayerController Function(Uri) createController;
+
+  /// Para la analítica: con él se apuntan la reproducción y el final.
+  final int? taleId;
 
   @override
   State<TaleVideoPlayer> createState() => _TaleVideoPlayerState();
@@ -45,6 +50,7 @@ class _TaleVideoPlayerState extends State<TaleVideoPlayer>
   bool _failed = false;
   bool _playWhenReady = false;
   bool _screenOn = false;
+  bool _finishLogged = false;
 
   String _t(String es, String en) => widget.isSpanish ? es : en;
 
@@ -99,6 +105,8 @@ class _TaleVideoPlayerState extends State<TaleVideoPlayer>
 
   Future<void> _start() async {
     if (_controller != null) return;
+    final id = widget.taleId;
+    if (id != null) AnalyticsService.log('video_play', {'id': id});
     final c = widget.createController(Uri.parse(widget.url));
     setState(() {
       _controller = c;
@@ -130,6 +138,11 @@ class _TaleVideoPlayerState extends State<TaleVideoPlayer>
     }
     _position = c.value.position;
     _keepScreenOn(c.value.isPlaying);
+    final id = widget.taleId;
+    if (c.value.isCompleted && !_finishLogged && id != null) {
+      _finishLogged = true;
+      AnalyticsService.log('tale_finish', {'id': id, 'media': 'video'});
+    }
     if (!c.value.isBuffering || c.value.isCompleted) {
       _stopStallTimer();
     } else if (c.value.isPlaying) {

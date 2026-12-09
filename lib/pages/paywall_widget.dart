@@ -8,11 +8,15 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:merakitales/backend/backend.dart';
 import 'package:merakitales/components/parental_gate.dart';
 import 'package:merakitales/components/subscription_legal_links.dart';
+import 'package:merakitales/services/analytics_service.dart';
 import 'package:merakitales/services/plan_pricing.dart';
 import 'package:merakitales/services/subscription_service.dart';
 
 class PaywallWidget extends StatefulWidget {
-  const PaywallWidget({super.key});
+  const PaywallWidget({super.key, this.source = ''});
+
+  /// Desde dónde se abre, para la analítica.
+  final String source;
 
   static String routeName = 'Paywall';
   static String routePath = '/paywall';
@@ -31,6 +35,7 @@ class _PaywallWidgetState extends State<PaywallWidget> {
   @override
   void initState() {
     super.initState();
+    AnalyticsService.log('paywall_view', {'src': widget.source});
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<PremiumProvider>(context, listen: false);
       if (provider.offerings == null && !provider.isLoadingOfferings) {

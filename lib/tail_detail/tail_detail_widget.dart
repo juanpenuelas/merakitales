@@ -5,6 +5,8 @@ import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
+import '/services/analytics_service.dart';
+import '/services/subscription_service.dart';
 import 'tail_detail_model.dart';
 export 'tail_detail_model.dart';
 
@@ -33,6 +35,14 @@ class _TailDetailWidgetState extends State<TailDetailWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => TailDetailModel());
+    final tale = widget.taleParameter;
+    if (tale != null) {
+      AnalyticsService.log('tale_open', {
+        'id': tale.taleId,
+        'pt': tale.isPremiumTale,
+        'pu': PremiumProvider.isPremiumStatic,
+      });
+    }
   }
 
   @override

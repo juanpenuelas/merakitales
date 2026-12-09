@@ -12,6 +12,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../services/subscription_service.dart';
+import '../services/analytics_service.dart';
 import '../services/weekly_read_limit_service.dart';
 import 'weekly_limit_sheet.dart';
 import '../pages/subscription_page/subscription_page_widget.dart';
@@ -71,6 +72,8 @@ class _TaleDetailMobileComponentWidgetState
         );
 
         if (!allowed) {
+          AnalyticsService.log(
+              'limit_reached', {'id': widget.taleDetailParameter!.taleId});
           if (!mounted) return;
           final navigator = Navigator.of(context);
           final goPremium =
@@ -78,7 +81,8 @@ class _TaleDetailMobileComponentWidgetState
           navigator.pop(); // Cierra el detalle: este cuento no se puede abrir.
           if (goPremium == true) {
             navigator.push(MaterialPageRoute(
-              builder: (context) => const SubscriptionPageWidget(),
+              builder: (context) =>
+                  const SubscriptionPageWidget(source: 'limite'),
             ));
           }
         }
@@ -363,6 +367,7 @@ class _TaleDetailMobileComponentWidgetState
                                     key: ValueKey(widget.taleDetailParameter!.videoUrl),
                                     url: widget.taleDetailParameter!.videoUrl,
                                     posterUrl: widget.taleDetailParameter!.imageUrl640px,
+                                    taleId: widget.taleDetailParameter!.taleId,
                                     isSpanish: Localizations.localeOf(context)
                                             .languageCode ==
                                         'es',
@@ -370,6 +375,7 @@ class _TaleDetailMobileComponentWidgetState
                             audio: (widget.taleDetailParameter?.audioUrl ?? '').isEmpty
                                 ? null
                                 : FlutterFlowAudioPlayer(
+                                taleId: widget.taleDetailParameter!.taleId,
                                 audio: Audio.network(
                                   widget.taleDetailParameter!.audioUrl,
                                   metas: Metas(
@@ -461,7 +467,8 @@ class _TaleDetailMobileComponentWidgetState
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) => const SubscriptionPageWidget(),
+                                      builder: (context) =>
+                                          const SubscriptionPageWidget(source: 'avance'),
                                     ),
                                   );
                                 },

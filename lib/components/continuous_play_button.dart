@@ -30,7 +30,7 @@ class ContinuousPlayButton extends StatelessWidget {
       BuildContext context, List<TalesRecord> conVideo, bool isSpanish) async {
     if (!context.read<PremiumProvider>().isPremium) {
       Navigator.push(context,
-          MaterialPageRoute(builder: (_) => const SubscriptionPageWidget()));
+          MaterialPageRoute(builder: (_) => const SubscriptionPageWidget(source: 'continuo')));
       return;
     }
     final prefs = await SharedPreferences.getInstance();

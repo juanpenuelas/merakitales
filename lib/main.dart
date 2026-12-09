@@ -7,6 +7,7 @@ import 'backend/firebase/firebase_config.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import 'flutter_flow/flutter_flow_util.dart';
 import 'flutter_flow/internationalization.dart';
+import 'services/analytics_service.dart';
 import 'services/subscription_service.dart';
 
 void main() async {
@@ -15,6 +16,7 @@ void main() async {
   usePathUrlStrategy();
 
   await initFirebase();
+  AnalyticsService.log('app_open');
 
   await FlutterFlowTheme.initialize();
 

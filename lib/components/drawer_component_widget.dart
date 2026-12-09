@@ -106,7 +106,7 @@ class _DrawerComponentWidgetState extends State<DrawerComponentWidget> {
                   onTap: () async {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (context) => const SubscriptionPageWidget(),
+                        builder: (context) => const SubscriptionPageWidget(source: 'menu'),
                       ),
                     );
                   },
