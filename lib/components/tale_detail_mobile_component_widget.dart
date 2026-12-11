@@ -429,8 +429,8 @@ class _TaleDetailMobileComponentWidgetState
                                     FlutterFlowTheme.of(context).alternate,
                                 elevation: 4.0,
                                 pauseOnNavigate: false,
-                                playInBackground:
-                                    PlayInBackground.disabledRestoreOnForeground,
+                                // Sigue sonando con la pantalla bloqueada.
+                                playInBackground: PlayInBackground.enabled,
                                   ),
                           ),
                         ),
