@@ -4,6 +4,7 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 
 const _semana = Period(PeriodUnit.week, 1, 'P1W');
 const _mes = Period(PeriodUnit.month, 1, 'P1M');
+const _tresMeses = Period(PeriodUnit.month, 3, 'P3M');
 
 PricingPhase _gratis(Period p) =>
     PricingPhase(p, null, 1, const Price('Gratis', 0, 'EUR'), null);
@@ -62,26 +63,36 @@ void main() {
     });
   });
 
-  group('código de invitación en Android', () {
-    final oferta = _opcion('mensual-base:codigo-un-mes-gratis', free: _gratis(_mes));
+  group('códigos en Android', () {
+    final unMes = _opcion('mensual-base:codigo-un-mes-gratis', free: _gratis(_mes));
+    final tresMeses = _opcion('mensual-base:libro-tres-meses', free: _gratis(_tresMeses));
     final p = _android(
         def: _opcion('mensual-base'),
-        opciones: [_opcion('mensual-base'), oferta]);
+        opciones: [_opcion('mensual-base'), unMes, tresMeses]);
+    const config = {
+      'codigo': 'ABUELA',
+      'oferta': 'codigo-un-mes-gratis',
+      'codigos': {'PRUEBA': 'libro-tres-meses', 'SINOFERTA': 'otra'},
+    };
 
-    test('el código correcto, sin importar mayúsculas ni espacios, da su oferta', () {
-      expect(optionForCode(p, ' abuela ', code: 'ABUELA', offerId: 'codigo-un-mes-gratis'), oferta);
+    test('cada código, sin importar mayúsculas ni espacios, da su oferta', () {
+      expect(optionForCode(p, ' abuela ', config), unMes);
+      expect(optionForCode(p, 'Prue ba', config), tresMeses);
     });
 
-    test('un código distinto no vale', () {
-      expect(optionForCode(p, 'ABUELO', code: 'ABUELA', offerId: 'codigo-un-mes-gratis'), isNull);
+    test('un código que no existe no vale', () {
+      expect(optionForCode(p, 'ABUELO', config), isNull);
+      expect(optionForCode(p, '', config), isNull);
     });
 
-    test('sin código configurado no vale nada', () {
-      expect(optionForCode(p, '', code: null, offerId: 'codigo-un-mes-gratis'), isNull);
+    test('sin configuración, o con una rota, no vale nada', () {
+      expect(optionForCode(p, 'ABUELA', null), isNull);
+      expect(optionForCode(p, 'ABUELA', const {'codigos': 'texto'}), isNull);
+      expect(optionForCode(p, 'ABUELA', const {'codigo': 'ABUELA'}), isNull);
     });
 
     test('si la tienda no devuelve la oferta, no vale', () {
-      expect(optionForCode(p, 'ABUELA', code: 'ABUELA', offerId: 'otra'), isNull);
+      expect(optionForCode(p, 'SINOFERTA', config), isNull);
     });
   });
 }

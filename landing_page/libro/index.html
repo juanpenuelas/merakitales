@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es" data-os="other">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Tus 3 meses gratis · Cuentos Abuela Meraki</title>
+  <meta name="description" content="Activa los 3 meses gratis de la app Cuentos Abuela Meraki que vienen con tu libro.">
+  <meta name="theme-color" content="#FAF5EA">
+  <link rel="icon" type="image/png" href="/assets/web/icon-96.png">
+  <link rel="apple-touch-icon" href="/assets/web/icon-180.png">
+  <link rel="preload" href="/assets/web/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/web/site.css">
+  <script>!function(d,n){var u=n.userAgent;d.dataset.os=/iPhone|iPad|iPod/.test(u)||n.platform==='MacIntel'&&n.maxTouchPoints>1?'ios':/Android/.test(u)?'android':'other'}(document.documentElement,navigator)</script>
+  <style>
+    .regalo{padding:6px 0 40px}
+    .regalo .wrap,.dudas .wrap{max-width:640px}
+    .bup{width:min(64vw,250px);margin:0 auto;mix-blend-mode:multiply}
+    .regalo h1{font-size:clamp(2rem,8.4vw,3rem);text-align:center;text-wrap:balance}
+    .regalo .value{max-width:42ch;margin:14px auto 0;text-align:center}
+    .tarjeta{margin-top:26px;padding:22px 20px;border:2px solid var(--amber);border-radius:24px;background:var(--surface);box-shadow:var(--shadow)}
+    .tarjeta label{display:block;font:640 1.25rem/1.25 var(--serif)}
+    .ayuda{margin-top:6px;color:var(--muted)}
+    .fila{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    .fila input{flex:1 1 190px;min-width:0;height:54px;padding:0 16px;border:1.5px solid var(--muted);border-radius:14px;background:#fff;color:var(--ink);font:700 1.2rem/1 var(--sans);letter-spacing:.08em;text-transform:uppercase}
+    .boton{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 24px;border:0;border-radius:14px;background:var(--forest);color:#fff;font:700 1.08rem/1.25 var(--sans);text-align:center;text-decoration:none;cursor:pointer;touch-action:manipulation}
+    .boton:active{transform:scale(.98)}
+    .boton.suave{min-height:44px;padding:8px 18px;background:var(--forest-soft);color:var(--forest);font-size:.98rem}
+    .ancho{width:100%;margin-top:16px}
+    .tu-codigo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+    .tu-codigo output{display:block;font:700 1.7rem/1.2 var(--sans);letter-spacing:.1em;overflow-wrap:anywhere}
+    .movil{margin-top:22px}
+    .movil h2{font-size:1.5rem}
+    .pasos{display:grid;gap:14px;margin:14px 0 0;padding:0;list-style:none;counter-reset:p}
+    .pasos li{position:relative;padding-left:46px;min-height:32px;counter-increment:p}
+    .pasos li::before{content:counter(p);position:absolute;left:0;top:-2px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--forest);color:#fff;font:650 1rem/1 var(--serif)}
+    .pasos .store{margin-top:8px}
+    .pasos .store img{height:50px}
+    .otro{margin-top:18px;border-top:1px solid var(--line)}
+    .otro summary{padding:14px 0;color:var(--forest);font-weight:700;cursor:pointer}
+    .precio{margin-top:20px;padding:16px 18px;border-radius:16px;background:var(--amber-soft);color:var(--amber-ink)}
+    .dudas{padding:40px 0 56px;background:var(--forest-soft)}
+    [hidden]{display:none!important}
+    [data-os] footer{padding-bottom:40px}
+  </style>
+</head>
+<body>
+  <main>
+    <section class="regalo">
+      <div class="wrap">
+        <header class="top">
+          <a class="brand" href="/">
+            <img src="/assets/web/icon-96.png" alt="" width="44" height="44">
+            <span><strong>Abuela Meraki</strong><small>Cuentos para dormir</small></span>
+          </a>
+        </header>
+        <img class="bup" src="/assets/web/libro/bup.jpg" alt="Bup, el monstruo de las sombras, escucha un cuento con los auriculares puestos" width="640" height="640">
+        <h1>Bup te regala 3&nbsp;meses de cuentos</h1>
+        <p class="value">Vienen con tu libro. Son todos los cuentos de la app Cuentos Abuela Meraki, narrados, con vídeo tranquilo o solo con la voz, y sin anuncios.</p>
+
+        <noscript><p class="tarjeta">Descarga la app Cuentos Abuela Meraki, entra en «Hazte Premium», toca «¿Tienes un código?» y escribe el código que viene en la penúltima página de tu libro.</p></noscript>
+
+        <form class="tarjeta" id="pedir" hidden>
+          <label for="codigo">Escribe el código de tu libro</label>
+          <p class="ayuda" id="donde">Está en la penúltima página, junto a Bup con los auriculares.</p>
+          <div class="fila">
+            <input id="codigo" name="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required aria-describedby="donde">
+            <button class="boton">Ver cómo se activa</button>
+          </div>
+        </form>
+
+        <div class="tarjeta" id="canjear" tabindex="-1" hidden>
+          <div class="tu-codigo">
+            <div><span class="ayuda">Tu código</span><output id="ver"></output></div>
+            <button class="boton suave" type="button" id="copiar">Copiar</button>
+          </div>
+
+          <div id="moviles">
+            <div class="movil" data-movil="ios">
+              <h2>En iPhone o iPad</h2>
+              <a class="boton ancho" id="apple" href="https://apps.apple.com/redeem?ctx=offercodes&amp;id=6478879040">Activar mis 3 meses gratis</a>
+              <ol class="pasos">
+                <li>Se abre la App Store con tu código ya escrito. Confirma el canje.</li>
+                <li>Si todavía no tienes la app, la propia App Store te la descarga.</li>
+                <li>Abre Cuentos Abuela Meraki. Ya están todos los cuentos abiertos.</li>
+              </ol>
+            </div>
+            <div class="movil" data-movil="android">
+              <h2>En Android</h2>
+              <ol class="pasos">
+                <li>Instala la app. Si ya la tienes, actualízala.<br>
+                  <a class="store" href="https://play.google.com/store/apps/details?id=com.merakily.merakitales&amp;referrer=utm_source%3Dlibro%26utm_medium%3Dqr%26utm_campaign%3Dlibro"><img src="/assets/tiendas/google-play-es.png" alt="Disponible en Google Play" width="646" height="192"></a></li>
+                <li>Ábrela y entra en «Hazte Premium», en el menú.</li>
+                <li>Toca «¿Tienes un código?», contesta la pregunta para adultos y escribe <b class="codigo-aqui">tu código</b>.</li>
+                <li>Google Play te enseña los 3 meses gratis. Confirma y listo.</li>
+              </ol>
+            </div>
+          </div>
+          <details class="otro" id="otro" hidden><summary>Tengo otro tipo de móvil</summary></details>
+
+          <p class="precio"><b>3 meses sin pagar nada.</b> Después, 3,99 € al mes. Si no quieres seguir, cancela antes de que acaben y no se te cobra. Puedes cancelar hoy mismo y seguir escuchando los 3 meses enteros.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="dudas">
+      <div class="wrap faq">
+        <h2>Por si algo no sale</h2>
+        <details><summary>He canjeado el código y los cuentos siguen cerrados</summary><p>Cierra la app del todo y vuelve a abrirla. Si siguen cerrados, entra en «Hazte Premium» y toca «Restaurar compras».</p></details>
+        <details><summary>Me dice que el código no es válido</summary><p>Comprueba que está escrito igual que en el libro y que tienes la última versión de la app. Si sigue igual, escríbenos a <a href="mailto:soporte@merakily.com?subject=C%C3%B3digo%20del%20libro">soporte@merakily.com</a> y lo arreglamos.</p></details>
+        <details><summary>¿Por qué me pide una forma de pago?</summary><p>La piden el App Store y Google Play para cualquier suscripción. Durante los 3 meses no se te cobra nada.</p></details>
+        <details><summary>¿Cómo cancelo?</summary><p>En iPhone: Ajustes, toca tu nombre y entra en Suscripciones. En Android: abre Google Play, toca tu foto y entra en «Pagos y suscripciones».</p></details>
+        <details><summary>¿Cuántas veces puedo usarlo?</summary><p>Una vez por cada cuenta de Apple o de Google.</p></details>
+        <details><summary>Ya estoy suscrito</summary><p>Escríbenos a <a href="mailto:soporte@merakily.com?subject=C%C3%B3digo%20del%20libro">soporte@merakily.com</a> y te ayudamos a usar tus 3 meses.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <span>© 2026 Abuela Meraki</span>
+      <nav aria-label="Enlaces legales">
+        <a href="/privacy.html">Privacidad</a>
+        <a href="/terms.html">Términos</a>
+        <a href="mailto:soporte@merakily.com">Contacto</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+  // El código llega en el QR (/libro/#CODIGO) o lo escribe quien tiene el libro. No se guarda ni se comprueba aquí:
+  // lo validan Apple y, en Android, la app (documento config/codigo_invitacion). Tras la almohadilla, nunca sale del móvil.
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var os = document.documentElement.dataset.os;
+    var limpiar = function (t) {
+      try { t = decodeURIComponent(t); } catch (e) {}
+      return t.normalize('NFD').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 40);
+    };
+
+    // Cada móvil ve lo suyo; lo del otro queda plegado. En el ordenador se ven los dos.
+    if (os !== 'other') {
+      $('otro').appendChild(document.querySelector('[data-movil="' + (os === 'ios' ? 'android' : 'ios') + '"]'));
+      $('otro').hidden = false;
+    }
+
+    function pintar() {
+      var codigo = limpiar(location.hash.slice(1));
+      $('pedir').hidden = !!codigo;
+      $('canjear').hidden = !codigo;
+      if (!codigo) return;
+      $('ver').textContent = codigo;
+      document.querySelector('.codigo-aqui').textContent = codigo;
+      $('apple').href = 'https://apps.apple.com/redeem?ctx=offercodes&id=6478879040&code=' + codigo;
+    }
+    $('pedir').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var codigo = limpiar($('codigo').value);
+      if (!codigo) { $('codigo').value = ''; $('codigo').reportValidity(); return; }
+      location.hash = codigo;
+      pintar();
+      $('canjear').focus({ preventScroll: true });
+    });
+    $('copiar').addEventListener('click', function () {
+      navigator.clipboard.writeText($('ver').textContent).then(function () {
+        $('copiar').textContent = 'Copiado';
+        setTimeout(function () { $('copiar').textContent = 'Copiar'; }, 2000);
+      });
+    });
+    addEventListener('hashchange', pintar);
+    pintar();
+  })();
+  </script>
+</body>
+</html>

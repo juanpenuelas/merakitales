@@ -33,16 +33,20 @@ int? freeTrialDays(StoreProduct product, {required bool iosEligible}) {
   return _periodDays(intro.periodUnit, intro.periodNumberOfUnits);
 }
 
-/// Oferta oculta de Google que activa el código de invitación escrito, o null
-/// si el código no coincide o la tienda no devuelve esa oferta.
+/// Oferta oculta de Google que activa el código escrito, o null si el código no
+/// existe o la tienda no devuelve esa oferta. [config] es el documento
+/// config/codigo_invitacion: `codigo` y `oferta` (los que leen las versiones
+/// hasta la 1.4.5) y `codigos`, con todos los demás {CÓDIGO: oferta}.
 SubscriptionOption? optionForCode(
-  StoreProduct product,
-  String typed, {
-  required String? code,
-  required String? offerId,
-}) {
-  if (code == null || offerId == null) return null;
-  if (typed.trim().toUpperCase() != code.trim().toUpperCase()) return null;
+    StoreProduct product, String typed, Map<String, dynamic>? config) {
+  if (config == null) return null;
+  final more = config['codigos'];
+  final offers = {
+    config['codigo']: config['oferta'],
+    if (more is Map) ...more,
+  };
+  final offerId = offers[typed.replaceAll(RegExp(r'\s'), '').toUpperCase()];
+  if (offerId == null) return null;
   for (final o in product.subscriptionOptions ?? const <SubscriptionOption>[]) {
     if (o.id.endsWith(':$offerId')) return o;
   }
