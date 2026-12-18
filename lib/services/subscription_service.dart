@@ -27,8 +27,8 @@ class PurchasesWrapper {
       Purchases.checkTrialOrIntroductoryPriceEligibility(ids);
   Future<CustomerInfo> syncPurchases() async =>
       (await Purchases.syncPurchasesForResult()).customerInfo;
-  /// Códigos vigentes para Android: documento config/codigo_invitacion
-  /// (ver [optionForCode]).
+  /// Código de invitación vigente para Android: documento config/codigo_invitacion
+  /// con los campos `codigo` y `oferta` (id de la oferta oculta de Google).
   Future<Map<String, dynamic>?> inviteCodeConfig() async =>
       (await FirebaseFirestore.instance.collection('config').doc('codigo_invitacion').get()).data();
 }
@@ -98,7 +98,7 @@ class PremiumProvider extends ChangeNotifier {
     super.dispose();
   }
 
-  /// iPhone: un código canjeado fuera de la app (el enlace de la web) no cuenta
+  /// iPhone: un código canjeado fuera de la app (en la App Store) no cuenta
   /// hasta sincronizar. A diferencia de restaurar, no pide la contraseña de Apple.
   Future<void> _syncIfNotPremium() async {
     if (_isPremium) return;
@@ -223,7 +223,8 @@ class PremiumProvider extends ChangeNotifier {
     if (monthly == null) return null;
     try {
       final config = await _purchases.inviteCodeConfig();
-      return optionForCode(monthly.storeProduct, typed, config);
+      return optionForCode(monthly.storeProduct, typed,
+          code: config?['codigo'] as String?, offerId: config?['oferta'] as String?);
     } catch (e) {
       debugPrint("Invite code lookup failed: $e");
       return null;
