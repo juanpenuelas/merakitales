@@ -18,6 +18,15 @@
         tools:node="remove"/>
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         tools:node="remove"/>
+
+    <!-- Los declara assets_audio_player para su notificacion de reproduccion,
+         que la app no activa (showNotification). Sin quitarlos, Google Play
+         exige la declaracion de servicios en primer plano. Si algun dia se
+         activa esa notificacion, hay que devolverlos y declararlos. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"
+        tools:node="remove"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+        tools:node="remove"/>
     <application
         android:label="@string/app_name"
         tools:replace="android:label"
