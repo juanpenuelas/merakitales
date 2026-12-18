@@ -1,6 +1,8 @@
+import 'dart:async' show unawaited;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show PlatformException;
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'analytics_service.dart';
@@ -23,8 +25,10 @@ class PurchasesWrapper {
   Future<void> presentCodeRedemptionSheet() => Purchases.presentCodeRedemptionSheet();
   Future<Map<String, IntroEligibility>> checkTrialEligibility(List<String> ids) =>
       Purchases.checkTrialOrIntroductoryPriceEligibility(ids);
-  /// Código de invitación vigente para Android: documento config/codigo_invitacion
-  /// con los campos `codigo` y `oferta` (id de la oferta oculta de Google).
+  Future<CustomerInfo> syncPurchases() async =>
+      (await Purchases.syncPurchasesForResult()).customerInfo;
+  /// Códigos vigentes para Android: documento config/codigo_invitacion
+  /// (ver [optionForCode]).
   Future<Map<String, dynamic>?> inviteCodeConfig() async =>
       (await FirebaseFirestore.instance.collection('config').doc('codigo_invitacion').get()).data();
 }
@@ -77,8 +81,31 @@ class PremiumProvider extends ChangeNotifier {
       } catch (e) {
         debugPrint("Failed to fetch initial customer info: $e");
       }
+      if (defaultTargetPlatform == TargetPlatform.iOS) {
+        _lifecycle = AppLifecycleListener(onShow: _syncIfNotPremium);
+        unawaited(_syncIfNotPremium());
+      }
     } catch (e) {
       debugPrint("RevenueCat failed to initialize: $e");
+    }
+  }
+
+  AppLifecycleListener? _lifecycle;
+
+  @override
+  void dispose() {
+    _lifecycle?.dispose();
+    super.dispose();
+  }
+
+  /// iPhone: un código canjeado fuera de la app (el enlace de la web) no cuenta
+  /// hasta sincronizar. A diferencia de restaurar, no pide la contraseña de Apple.
+  Future<void> _syncIfNotPremium() async {
+    if (_isPremium) return;
+    try {
+      await _updateWithCustomerInfo(await _purchases.syncPurchases());
+    } catch (e) {
+      debugPrint("Purchase sync failed: $e");
     }
   }
 
@@ -196,8 +223,7 @@ class PremiumProvider extends ChangeNotifier {
     if (monthly == null) return null;
     try {
       final config = await _purchases.inviteCodeConfig();
-      return optionForCode(monthly.storeProduct, typed,
-          code: config?['codigo'] as String?, offerId: config?['oferta'] as String?);
+      return optionForCode(monthly.storeProduct, typed, config);
     } catch (e) {
       debugPrint("Invite code lookup failed: $e");
       return null;

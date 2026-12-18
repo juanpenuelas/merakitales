@@ -14,3 +14,10 @@ Una sola campaña en redes con un solo código, `ABUELA` (1 mes gratis, plan men
 
 ## Límites conocidos
 En Android, Google no cuenta los usos de la oferta oculta: quien conozca el código podrá usarlo, una vez por cuenta.
+
+## Varios códigos y el regalo del libro impreso (2026-12-18)
+- El documento `config/codigo_invitacion` admite además `codigos`, un mapa `{CÓDIGO: oferta}`. `codigo` y `oferta` se quedan como están, porque son lo único que leen las versiones hasta la 1.4.5.
+- El libro lleva un QR a `cuentos.merakily.com/libro/#CÓDIGO` y el código impreso. La página (`landing_page/libro/`) no lo guarda ni lo valida. En iPhone abre el canje de Apple con el código puesto; en Android explica cómo escribirlo en la app.
+- En Android no vale un código de Google Play: solo admite uno por suscripción (ya es `ABUELA`), se canjea dentro de la app y caduca al año. Por eso se usa otra oferta oculta «determinada por el desarrollador», de 3 meses y con la etiqueta `rc-ignore-offer`.
+- En iPhone, un código canjeado fuera de la app no cuenta hasta sincronizar con RevenueCat. La app lo hace al abrirse y al volver a primer plano, solo si el usuario no es premium.
+- El código no se escribe en el repositorio, que es público.

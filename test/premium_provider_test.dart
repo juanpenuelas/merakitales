@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
@@ -14,6 +15,13 @@ class MockPurchasesWrapper implements PurchasesWrapper {
   Future<Map<String, IntroEligibility>> checkTrialEligibility(List<String> ids) async => {};
   @override
   Future<Map<String, dynamic>?> inviteCodeConfig() async => null;
+  int syncCallCount = 0;
+  CustomerInfo? mockSyncResult;
+  @override
+  Future<CustomerInfo> syncPurchases() async {
+    syncCallCount++;
+    return mockSyncResult ?? initialCustomerInfo;
+  }
 
   final CustomerInfo initialCustomerInfo;
   final List<void Function(CustomerInfo)> listeners = [];
@@ -321,5 +329,52 @@ void main() {
     
     expect(provider.customerInfo, equals(updatedCustomerInfo));
     expect(notifyCount, 1);
+  });
+
+  group('canje hecho fuera de la app (enlace de la web)', () {
+    test('en iPhone se activa al abrir la app', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      mockPurchases.mockSyncResult = createMockCustomerInfo(isPremium: true);
+      final provider = PremiumProvider(purchases: mockPurchases);
+      await provider.init();
+      await pumpEventQueue();
+      expect(provider.isPremium, true);
+    });
+
+    test('en iPhone se activa al volver a la app', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      final provider = PremiumProvider(purchases: mockPurchases);
+      await provider.init();
+      await pumpEventQueue();
+      expect(provider.isPremium, false);
+
+      mockPurchases.mockSyncResult = createMockCustomerInfo(isPremium: true);
+      final binding = TestWidgetsFlutterBinding.instance;
+      for (final s in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        binding.handleAppLifecycleStateChanged(s);
+      }
+      await pumpEventQueue();
+      expect(provider.isPremium, true);
+      provider.dispose();
+    });
+
+    test('no se sincroniza si ya es premium ni en Android', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      final premium = MockPurchasesWrapper(
+          initialCustomerInfo: createMockCustomerInfo(isPremium: true));
+      await PremiumProvider(purchases: premium).init();
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      await PremiumProvider(purchases: mockPurchases).init();
+      await pumpEventQueue();
+      expect(premium.syncCallCount, 0);
+      expect(mockPurchases.syncCallCount, 0);
+    });
   });
 }
