@@ -331,7 +331,7 @@ void main() {
     expect(notifyCount, 1);
   });
 
-  group('canje hecho fuera de la app (enlace de la web)', () {
+  group('canje hecho fuera de la app (en la App Store)', () {
     test('en iPhone se activa al abrir la app', () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       mockPurchases.mockSyncResult = createMockCustomerInfo(isPremium: true);
