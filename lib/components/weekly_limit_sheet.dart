@@ -15,7 +15,7 @@ const _soft = Color(0xFFC9D3CA);
 const _amber = Color(0xFFE8A33D);
 const _ink = Color(0xFF1A1408);
 
-/// Aviso de límite semanal: portadas de los cuentos gratis ya abiertos y la del
+/// Aviso de límite semanal: portadas de los cuentos gratis ya escuchados y la del
 /// que se queda con candado. Devuelve true si quieren ver Premium.
 Future<bool?> showWeeklyLimitSheet(BuildContext context, TalesRecord locked) {
   return showModalBottomSheet<bool>(
@@ -119,8 +119,8 @@ class _WeeklyLimitSheetState extends State<_WeeklyLimitSheet> {
             const SizedBox(height: 8),
             Text(
               es
-                  ? 'Ya has abierto los $n cuentos gratis de esta semana'
-                  : 'You’ve opened this week’s $n free tales',
+                  ? 'Ya has disfrutado de tus $n cuentos gratis de esta semana'
+                  : 'You’ve enjoyed this week’s $n free tales',
               textAlign: TextAlign.center,
               style: GoogleFonts.fraunces(
                 color: _cream,
@@ -132,8 +132,8 @@ class _WeeklyLimitSheetState extends State<_WeeklyLimitSheet> {
             const SizedBox(height: 8),
             Text(
               es
-                  ? 'Puedes volver a ellos cuando quieras. El lunes podrás abrir $n más.'
-                  : 'You can go back to them anytime. On Monday you can open $n more.',
+                  ? 'Puedes volver a ellos cuando quieras. El lunes tendrás $n más.'
+                  : 'You can go back to them anytime. On Monday you get $n more.',
               textAlign: TextAlign.center,
               style:
                   GoogleFonts.nunito(color: _soft, fontSize: 15, height: 1.5),

@@ -39,6 +39,15 @@ void main() {
     expect(await service.canRead(99), isFalse);
   });
 
+  test('con el cupo lleno no se apunta otro cuento', () async {
+    final service = WeeklyReadLimitService();
+    for (int i = 1; i <= WeeklyReadLimitService.maxReadsPerWeek; i++) {
+      await service.recordRead(i);
+    }
+    await service.recordRead(99);
+    expect(await service.canRead(99), isFalse);
+  });
+
   test('limit resets on Monday', () async {
     final service = WeeklyReadLimitService();
     
@@ -59,7 +68,7 @@ void main() {
     expect(await service.canRead(99), isTrue);
   });
 
-  group('registerOpenAndCheckAllowed', () {
+  group('isOpenAllowed', () {
     late WeeklyReadLimitService service;
 
     setUp(() {
@@ -68,7 +77,7 @@ void main() {
     });
 
     test('usuario premium: siempre permitido y no registra lectura', () async {
-      final allowed = await service.registerOpenAndCheckAllowed(
+      final allowed = await service.isOpenAllowed(
           taleId: 1, userIsPremium: true, taleIsPremium: false);
       expect(allowed, true);
       final prefs = await SharedPreferences.getInstance();
@@ -77,27 +86,26 @@ void main() {
 
     test('teaser premium (usuario no premium): permitido y no registra',
         () async {
-      final allowed = await service.registerOpenAndCheckAllowed(
+      final allowed = await service.isOpenAllowed(
           taleId: 2, userIsPremium: false, taleIsPremium: true);
       expect(allowed, true);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getStringList('weekly_read_tales') ?? [], isEmpty);
     });
 
-    test('cuento gratis bajo el limite: permitido y registra', () async {
-      final allowed = await service.registerOpenAndCheckAllowed(
+    test('cuento gratis bajo el limite: permitido y abrirlo no gasta cupo', () async {
+      final allowed = await service.isOpenAllowed(
           taleId: 3, userIsPremium: false, taleIsPremium: false);
       expect(allowed, true);
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getStringList('weekly_read_tales'), ['3']);
+      expect(prefs.getStringList('weekly_read_tales') ?? [], isEmpty);
     });
 
     test('cuento gratis con limite alcanzado: bloqueado', () async {
       for (var i = 1; i <= WeeklyReadLimitService.maxReadsPerWeek; i++) {
-        await service.registerOpenAndCheckAllowed(
-            taleId: i, userIsPremium: false, taleIsPremium: false);
+        await service.recordRead(i);
       }
-      final allowed = await service.registerOpenAndCheckAllowed(
+      final allowed = await service.isOpenAllowed(
           taleId: 99, userIsPremium: false, taleIsPremium: false);
       expect(allowed, false);
     });
@@ -105,20 +113,18 @@ void main() {
     test('releer un cuento ya leido esta semana con limite lleno: permitido',
         () async {
       for (var i = 1; i <= WeeklyReadLimitService.maxReadsPerWeek; i++) {
-        await service.registerOpenAndCheckAllowed(
-            taleId: i, userIsPremium: false, taleIsPremium: false);
+        await service.recordRead(i);
       }
-      final allowed = await service.registerOpenAndCheckAllowed(
+      final allowed = await service.isOpenAllowed(
           taleId: 1, userIsPremium: false, taleIsPremium: false);
       expect(allowed, true);
     });
 
     test('teaser premium con limite lleno: sigue permitido', () async {
       for (var i = 1; i <= WeeklyReadLimitService.maxReadsPerWeek; i++) {
-        await service.registerOpenAndCheckAllowed(
-            taleId: i, userIsPremium: false, taleIsPremium: false);
+        await service.recordRead(i);
       }
-      final allowed = await service.registerOpenAndCheckAllowed(
+      final allowed = await service.isOpenAllowed(
           taleId: 100, userIsPremium: false, taleIsPremium: true);
       expect(allowed, true);
     });

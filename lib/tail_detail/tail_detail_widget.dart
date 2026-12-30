@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '/backend/backend.dart';
 import '/components/tale_detail_mobile_component_widget.dart';
 import '/components/tale_detail_tablet_component_widget.dart';
@@ -7,6 +9,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
 import '/services/analytics_service.dart';
 import '/services/subscription_service.dart';
+import '/services/weekly_read_limit_service.dart';
 import 'tail_detail_model.dart';
 export 'tail_detail_model.dart';
 
@@ -30,6 +33,7 @@ class _TailDetailWidgetState extends State<TailDetailWidget> {
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
   final _mediaKey = GlobalKey();
+  Timer? _readTimer;
 
   @override
   void initState() {
@@ -42,11 +46,18 @@ class _TailDetailWidgetState extends State<TailDetailWidget> {
         'pt': tale.isPremiumTale,
         'pu': PremiumProvider.isPremiumStatic,
       });
+      if (!tale.isPremiumTale) {
+        _readTimer = Timer(WeeklyReadLimitService.readAfter, () {
+          if (PremiumProvider.isPremiumStatic) return;
+          WeeklyReadLimitService().recordRead(tale.taleId);
+        });
+      }
     }
   }
 
   @override
   void dispose() {
+    _readTimer?.cancel();
     _model.dispose();
 
     super.dispose();

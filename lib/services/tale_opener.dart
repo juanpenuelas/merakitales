@@ -10,7 +10,7 @@ import '/services/notification_service.dart';
 /// Abre el detalle de un cuento y, al volver, aprovecha para ofrecer
 /// notificaciones si la politica de reofertas lo permite.
 Future<void> openTale(BuildContext context, TalesRecord tale) async {
-  await context.pushNamed(
+  final limitReached = await context.pushNamed<bool>(
     TailDetailWidget.routeName,
     queryParameters: {
       'taleParameter': serializeParam(
@@ -22,6 +22,9 @@ Future<void> openTale(BuildContext context, TalesRecord tale) async {
       'taleParameter': tale,
     },
   );
+
+  // Sin cupo: ahora sale la pantalla de suscripción, que no la tape el aviso.
+  if (limitReached == true) return;
 
   // Al volver del detalle (pop), oportunidad de ofrecer notificaciones.
   if (!context.mounted) return;
