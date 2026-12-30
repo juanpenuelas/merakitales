@@ -2,6 +2,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class WeeklyReadLimitService {
   static const int maxReadsPerWeek = 3;
+
+  /// Un cuento gratis gasta cupo tras este rato en su pantalla, no al abrirlo:
+  /// quien curiosea varios no se queda sin cupo antes de escuchar ninguno.
+  static const Duration readAfter = Duration(seconds: 30);
+
   static const String _readTalesKey = 'weekly_read_tales';
   static const String _weekStartKey = 'weekly_read_start_date';
 
@@ -71,8 +76,10 @@ class WeeklyReadLimitService {
     return (prefs.getStringList(_readTalesKey) ?? []).map(int.parse).toList();
   }
 
-  /// Records a tale as read.
+  /// Records a tale as read. Con el cupo lleno no apunta nada: si no, dejar el
+  /// aviso del límite abierto desbloquearía el cuento.
   Future<void> recordRead(int taleId) async {
+    if (!await canRead(taleId)) return;
     final prefs = await SharedPreferences.getInstance();
     await _checkAndResetLimit(prefs);
 
@@ -85,11 +92,10 @@ class WeeklyReadLimitService {
     }
   }
 
-  /// Registra la apertura de un cuento y devuelve si puede mostrarse.
+  /// Devuelve si el cuento puede mostrarse; no gasta cupo (ver [readAfter]).
   /// Reglas: usuario premium nunca tiene cupo; un cuento premium abierto por
-  /// un usuario no premium es un teaser y no consume ni bloquea; solo las
-  /// lecturas de cuentos gratis por usuarios no premium cuentan.
-  Future<bool> registerOpenAndCheckAllowed({
+  /// un usuario no premium es un teaser y no consume ni bloquea.
+  Future<bool> isOpenAllowed({
     required int taleId,
     required bool userIsPremium,
     required bool taleIsPremium,
@@ -97,10 +103,6 @@ class WeeklyReadLimitService {
     if (userIsPremium || taleIsPremium) {
       return true;
     }
-    if (!await canRead(taleId)) {
-      return false;
-    }
-    await recordRead(taleId);
-    return true;
+    return canRead(taleId);
   }
 }

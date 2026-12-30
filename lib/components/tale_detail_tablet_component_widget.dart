@@ -64,8 +64,7 @@ class _TaleDetailTabletComponentWidgetState
       if (!mounted) return;
       final isPremium = context.read<PremiumProvider>().isPremium;
       if (widget.taleDetailParameter != null) {
-        final allowed =
-            await WeeklyReadLimitService().registerOpenAndCheckAllowed(
+        final allowed = await WeeklyReadLimitService().isOpenAllowed(
           taleId: widget.taleDetailParameter!.taleId,
           userIsPremium: isPremium,
           taleIsPremium: widget.taleDetailParameter!.isPremiumTale,
@@ -78,7 +77,7 @@ class _TaleDetailTabletComponentWidgetState
           final navigator = Navigator.of(context);
           final goPremium =
               await showWeeklyLimitSheet(context, widget.taleDetailParameter!);
-          navigator.pop(); // Cierra el detalle: este cuento no se puede abrir.
+          navigator.pop(true); // Cierra el detalle: este cuento no se puede abrir.
           if (goPremium == true) {
             navigator.push(MaterialPageRoute(
               builder: (context) =>
